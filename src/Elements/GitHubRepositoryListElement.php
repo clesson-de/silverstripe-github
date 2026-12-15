@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace Clesson\Silverstripe\GitHub\Elements;
 
+use Clesson\Silverstripe\GitHub\Constants\RepositoryFilterOption;
 use Clesson\Silverstripe\GitHub\Constants\RepositorySortField;
 use Clesson\Silverstripe\GitHub\Constants\SortDirection;
 use Clesson\Silverstripe\GitHub\Models\GitHubAccount;
 use Clesson\Silverstripe\GitHub\Models\GitHubRepository;
 use DNADesign\Elemental\Models\BaseElement;
+use SilverStripe\Forms\CheckboxSetField;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\ListboxField;
 use SilverStripe\Forms\NumericField;
 use SilverStripe\Forms\TextField;
+use SilverStripe\Model\ArrayData;
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\ManyManyList;
 use SilverStripe\Security\Permission;
@@ -30,8 +34,17 @@ use SilverStripe\Security\Permission;
  * @property int $Limit
  * @property string $SortField
  * @property string $SortDirection
+ * @property string $FrontendFilters
  * @method ManyManyList|GitHubAccount[] FilterAccounts()
  * @property-read DataList $FilteredRepositories
+ * @property-read bool $HasFrontendFilters
+ * @property-read bool $ShowSearchFilter
+ * @property-read bool $ShowLanguageFilter
+ * @property-read bool $ShowTranslationFilter
+ * @property-read bool $ShowAccountFilter
+ * @property-read ArrayList $LanguageFilterOptions
+ * @property-read ArrayList $TranslationFilterOptions
+ * @property-read ArrayList $AccountFilterOptions
  */
 class GitHubRepositoryListElement extends BaseElement
 {
@@ -72,7 +85,21 @@ class GitHubRepositoryListElement extends BaseElement
         'Limit'           => 'Int',
         'SortField'       => 'Varchar(20)',
         'SortDirection'   => 'Varchar(4)',
+        'FrontendFilters' => 'Varchar(100)',
     ];
+
+    /**
+     * Minimum number of distinct values a select filter needs to be shown;
+     * with fewer values there is nothing to choose from.
+     */
+    private const MIN_FILTER_VALUES = 2;
+
+    /**
+     * Repositories of the current request, see getListedRepositories().
+     *
+     * @var array<int, GitHubRepository>|null
+     */
+    private ?array $listedRepositories = null;
 
     /**
      * @var array
@@ -108,6 +135,7 @@ class GitHubRepositoryListElement extends BaseElement
         $labels['Limit'] = _t(__CLASS__ . '.LIMIT', 'Limit');
         $labels['SortField'] = _t(__CLASS__ . '.SORT_FIELD', 'Sort by');
         $labels['SortDirection'] = _t(__CLASS__ . '.SORT_DIRECTION', 'Sort direction');
+        $labels['FrontendFilters'] = _t(__CLASS__ . '.FRONTEND_FILTERS', 'Filters for visitors');
 
         return $labels;
     }
@@ -128,6 +156,7 @@ class GitHubRepositoryListElement extends BaseElement
             'Limit',
             'SortField',
             'SortDirection',
+            'FrontendFilters',
         ]);
 
         /** @var TextField $filterNameField */
@@ -170,6 +199,17 @@ class GitHubRepositoryListElement extends BaseElement
             _t(__CLASS__ . '.LIMIT_DESCRIPTION', 'Maximum number of repositories to display. Leave empty or 0 for no limit.')
         );
 
+        /** @var CheckboxSetField $frontendFiltersField */
+        $frontendFiltersField = CheckboxSetField::create(
+            'FrontendFilters',
+            $this->fieldLabel('FrontendFilters'),
+            RepositoryFilterOption::options()
+        );
+        $frontendFiltersField->setDescription(_t(
+            __CLASS__ . '.FRONTEND_FILTERS_DESCRIPTION',
+            'Shown above the tiles so visitors can narrow down the list. A selection filter only appears if the list contains at least two different values.'
+        ));
+
         $fields->addFieldsToTab('Root.Main', [
             $filterAccountsField,
             $filterLanguagesField,
@@ -177,6 +217,7 @@ class GitHubRepositoryListElement extends BaseElement
             $sortFieldField,
             $sortDirectionField,
             $limitField,
+            $frontendFiltersField,
         ]);
 
         return $fields;
@@ -202,6 +243,198 @@ class GitHubRepositoryListElement extends BaseElement
         $list = $this->applyLimit($list);
 
         return $list;
+    }
+
+    /**
+     * Returns the visitor filters the editor enabled, in the order of RepositoryFilterOption::options().
+     *
+     * @return array<int, string>
+     */
+    public function getEnabledFrontendFilters(): array
+    {
+        $selected = self::parseList((string) $this->FrontendFilters);
+
+        return array_values(array_filter(
+            array_keys(RepositoryFilterOption::options()),
+            static fn (string $option): bool => in_array($option, $selected, true)
+        ));
+    }
+
+    /**
+     * Whether the filter bar is shown at all.
+     *
+     * @return bool
+     */
+    public function getHasFrontendFilters(): bool
+    {
+        return $this->getShowSearchFilter()
+            || $this->getShowLanguageFilter()
+            || $this->getShowTranslationFilter()
+            || $this->getShowAccountFilter();
+    }
+
+    /**
+     * Whether the free-text search is shown.
+     *
+     * @return bool
+     */
+    public function getShowSearchFilter(): bool
+    {
+        return $this->isFrontendFilterEnabled(RepositoryFilterOption::SEARCH)
+            && count($this->getListedRepositories()) >= self::MIN_FILTER_VALUES;
+    }
+
+    /**
+     * Whether the programming language filter is shown.
+     *
+     * @return bool
+     */
+    public function getShowLanguageFilter(): bool
+    {
+        return $this->isFrontendFilterEnabled(RepositoryFilterOption::LANGUAGE)
+            && $this->getLanguageFilterOptions()->count() >= self::MIN_FILTER_VALUES;
+    }
+
+    /**
+     * Whether the translation filter is shown.
+     *
+     * @return bool
+     */
+    public function getShowTranslationFilter(): bool
+    {
+        return $this->isFrontendFilterEnabled(RepositoryFilterOption::TRANSLATION)
+            && $this->getTranslationFilterOptions()->count() >= self::MIN_FILTER_VALUES;
+    }
+
+    /**
+     * Whether the account filter is shown.
+     *
+     * @return bool
+     */
+    public function getShowAccountFilter(): bool
+    {
+        return $this->isFrontendFilterEnabled(RepositoryFilterOption::ACCOUNT)
+            && $this->getAccountFilterOptions()->count() >= self::MIN_FILTER_VALUES;
+    }
+
+    /**
+     * Programming languages of the listed repositories, each with Value and Title.
+     *
+     * @return ArrayList
+     */
+    public function getLanguageFilterOptions(): ArrayList
+    {
+        $languages = [];
+        foreach ($this->getListedRepositories() as $repository) {
+            if ($repository->Language) {
+                $languages[$repository->Language] = $repository->Language;
+            }
+        }
+
+        natcasesort($languages);
+
+        return $this->toOptionList($languages);
+    }
+
+    /**
+     * Translations of the listed repositories, each with Value (locale) and Title (language name).
+     *
+     * @return ArrayList
+     */
+    public function getTranslationFilterOptions(): ArrayList
+    {
+        $translations = [];
+        foreach ($this->getListedRepositories() as $repository) {
+            foreach ($repository->getTranslationList() as $translation) {
+                $translations[$translation->Locale] = $translation->Name;
+            }
+        }
+
+        asort($translations, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $this->toOptionList($translations);
+    }
+
+    /**
+     * Accounts of the listed repositories, each with Value (ID) and Title (username).
+     *
+     * @return ArrayList
+     */
+    public function getAccountFilterOptions(): ArrayList
+    {
+        $accounts = [];
+        foreach ($this->getListedRepositories() as $repository) {
+            $account = $repository->Account();
+            if ($account->exists()) {
+                $accounts[(string) $account->ID] = (string) $account->Username;
+            }
+        }
+
+        asort($accounts, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $this->toOptionList($accounts);
+    }
+
+    /**
+     * Returns the listed repositories once per request, so building the filter options does not repeat the query.
+     *
+     * @return array<int, GitHubRepository>
+     */
+    private function getListedRepositories(): array
+    {
+        if ($this->listedRepositories === null) {
+            $this->listedRepositories = $this->getFilteredRepositories()->toArray();
+        }
+
+        return $this->listedRepositories;
+    }
+
+    /**
+     * Whether the editor enabled the given visitor filter.
+     *
+     * @param string $option One of the RepositoryFilterOption constants.
+     * @return bool
+     */
+    private function isFrontendFilterEnabled(string $option): bool
+    {
+        return in_array($option, $this->getEnabledFrontendFilters(), true);
+    }
+
+    /**
+     * Converts a value => title map into a list for select options.
+     *
+     * @param array<string|int, string> $options
+     * @return ArrayList
+     */
+    private function toOptionList(array $options): ArrayList
+    {
+        $list = ArrayList::create();
+        foreach ($options as $value => $title) {
+            $list->push(ArrayData::create(['Value' => (string) $value, 'Title' => $title]));
+        }
+
+        return $list;
+    }
+
+    /**
+     * Parses a stored multi-value field (JSON array or comma-separated) into a list of strings.
+     *
+     * @param string $value
+     * @return array<int, string>
+     */
+    private static function parseList(string $value): array
+    {
+        if ($value === '') {
+            return [];
+        }
+
+        $decoded = json_decode($value, true);
+        $items = is_array($decoded) ? $decoded : explode(',', $value);
+
+        return array_values(array_filter(array_map(
+            static fn (mixed $item): string => trim((string) $item),
+            $items
+        )));
     }
 
     /**
@@ -422,16 +655,7 @@ class GitHubRepositoryListElement extends BaseElement
      */
     private function getSelectedLanguages(): array
     {
-        if (!$this->FilterLanguages) {
-            return [];
-        }
-
-        $decoded = json_decode($this->FilterLanguages, true);
-        if (is_array($decoded)) {
-            return array_filter($decoded);
-        }
-
-        return array_filter(array_map('trim', explode(',', $this->FilterLanguages)));
+        return self::parseList((string) $this->FilterLanguages);
     }
 }
 

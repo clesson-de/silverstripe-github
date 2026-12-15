@@ -11,7 +11,12 @@ use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
 use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\Forms\TextField;
+use SilverStripe\i18n\i18n;
+use SilverStripe\Model\ArrayData;
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\FieldType\DBField;
+use SilverStripe\ORM\FieldType\DBHTMLText;
 use SilverStripe\Security\Permission;
 
 /**
@@ -26,6 +31,7 @@ use SilverStripe\Security\Permission;
  * @property string $Description
  * @property string $HtmlUrl
  * @property string $Language
+ * @property string $Translations
  * @property string $DefaultBranch
  * @property bool $IsFork
  * @property int $StargazersCount
@@ -42,12 +48,21 @@ use SilverStripe\Security\Permission;
  * @property int $AccountID
  * @method GitHubAccount Account()
  * @property-read string $Title
+ * @property-read ArrayList $TranslationList
+ * @property-read string $TranslationNames
+ * @property-read DBHTMLText $FilterAttributes
  *
  * @package Clesson\Silverstripe\GitHub
  * @subpackage Models
  */
 class GitHubRepository extends DataObject
 {
+    /** Separator between the locales stored in the Translations field. */
+    public const TRANSLATIONS_SEPARATOR = ',';
+
+    /** Separator between language names shown to editors and visitors. */
+    private const TRANSLATION_NAMES_SEPARATOR = ', ';
+
     /**
      * @inheritdoc
      */
@@ -74,6 +89,7 @@ class GitHubRepository extends DataObject
         'Description'      => 'Text',
         'HtmlUrl'          => 'Varchar(512)',
         'Language'          => 'Varchar(50)',
+        'Translations'     => 'Varchar(512)',
         'DefaultBranch'    => 'Varchar(100)',
         'IsFork'           => 'Boolean',
         'StargazersCount'  => 'Int',
@@ -102,6 +118,13 @@ class GitHubRepository extends DataObject
      */
     private static array $owns = [
         'PromotionImage',
+    ];
+
+    /**
+     * @inheritdoc
+     */
+    private static array $casting = [
+        'FilterAttributes' => 'HTMLFragment',
     ];
 
     /**
@@ -148,6 +171,7 @@ class GitHubRepository extends DataObject
         $labels['Description'] = _t(__CLASS__ . '.DESCRIPTION', 'Description');
         $labels['HtmlUrl'] = _t(__CLASS__ . '.HTML_URL', 'URL');
         $labels['Language'] = _t(__CLASS__ . '.LANGUAGE', 'Language');
+        $labels['Translations'] = _t(__CLASS__ . '.TRANSLATIONS', 'Translations');
         $labels['DefaultBranch'] = _t(__CLASS__ . '.DEFAULT_BRANCH', 'Default branch');
         $labels['IsFork'] = _t(__CLASS__ . '.IS_FORK', 'Fork');
         $labels['StargazersCount'] = _t(__CLASS__ . '.STARGAZERS_COUNT', 'Stars');
@@ -180,7 +204,7 @@ class GitHubRepository extends DataObject
         $fields = parent::getCMSFields();
 
         $fields->removeByName([
-            'Name', 'FullName', 'Description', 'HtmlUrl', 'Language',
+            'Name', 'FullName', 'Description', 'HtmlUrl', 'Language', 'Translations',
             'DefaultBranch', 'IsFork', 'StargazersCount',
             'ForksCount', 'OpenIssuesCount', 'LatestTag', 'HasReadme', 'ReadmeUrl',
             'DownloadsCount', 'Status', 'LastSyncedAt',
@@ -244,6 +268,13 @@ class GitHubRepository extends DataObject
         /** @var ReadonlyField $languageField */
         $languageField = ReadonlyField::create('Language', $this->fieldLabel('Language'));
 
+        /** @var ReadonlyField $translationsField */
+        $translationsField = ReadonlyField::create('Translations', $this->fieldLabel('Translations'), $this->getTranslationNames());
+        $translationsField->setDescription(_t(
+            __CLASS__ . '.TRANSLATIONS_DESC',
+            'Detected from the files in the lang/ folder of the latest tag.'
+        ));
+
         /** @var ReadonlyField $defaultBranchField */
         $defaultBranchField = ReadonlyField::create('DefaultBranch', $this->fieldLabel('DefaultBranch'));
 
@@ -276,6 +307,7 @@ class GitHubRepository extends DataObject
             $descriptionField,
             $htmlUrlField,
             $languageField,
+            $translationsField,
             $defaultBranchField,
             $latestTagField,
             $hasReadmeField,
@@ -289,6 +321,99 @@ class GitHubRepository extends DataObject
 
         $fields->fieldByName('Root.Metadata')
             ->setTitle(_t(__CLASS__ . '.TAB_METADATA', 'Metadata'));
+    }
+
+    /**
+     * Returns the locales the module ships translations for, e.g. ["de", "en"].
+     *
+     * @return array<int, string>
+     */
+    public function getTranslationLocales(): array
+    {
+        return array_values(array_filter(
+            array_map('trim', explode(self::TRANSLATIONS_SEPARATOR, (string) $this->Translations)),
+            static fn (string $locale): bool => $locale !== ''
+        ));
+    }
+
+    /**
+     * Returns the translations for templates, each with Locale, Code (e.g. "DE") and Name.
+     *
+     * @return ArrayList
+     */
+    public function getTranslationList(): ArrayList
+    {
+        $list = ArrayList::create();
+
+        foreach ($this->getTranslationLocales() as $locale) {
+            $list->push(ArrayData::create([
+                'Locale' => $locale,
+                'Code'   => strtoupper(str_replace('_', '-', $locale)),
+                'Name'   => $this->translationName($locale),
+            ]));
+        }
+
+        return $list;
+    }
+
+    /**
+     * Returns the language names of all translations, e.g. "English, German".
+     *
+     * @return string
+     */
+    public function getTranslationNames(): string
+    {
+        return implode(
+            self::TRANSLATION_NAMES_SEPARATOR,
+            array_map(fn (string $locale): string => $this->translationName($locale), $this->getTranslationLocales())
+        );
+    }
+
+    /**
+     * Returns the data attributes the visitor filter of a repository list reads.
+     *
+     * Add them to the element of each tile, e.g. <li $FilterAttributes>, so the
+     * filter script can show and hide it.
+     *
+     * @return DBHTMLText
+     */
+    public function getFilterAttributes(): DBHTMLText
+    {
+        $search = implode(' ', array_filter([
+            (string) $this->Name,
+            (string) $this->PromotionTitle,
+            (string) $this->Description,
+            strip_tags((string) $this->PromotionDescription),
+        ]));
+
+        $attributes = [
+            'data-github-repository' => '',
+            'data-search'            => mb_strtolower(trim((string) preg_replace('/\s+/', ' ', $search))),
+            'data-language'          => (string) $this->Language,
+            'data-translations'      => implode(' ', $this->getTranslationLocales()),
+            'data-account'           => (string) $this->AccountID,
+        ];
+
+        $html = [];
+        foreach ($attributes as $name => $value) {
+            $html[] = $name . '="' . htmlspecialchars($value, ENT_QUOTES | ENT_HTML5) . '"';
+        }
+
+        return DBField::create_field('HTMLFragment', implode(' ', $html));
+    }
+
+    /**
+     * Returns the language name for a locale, or the locale itself if it is unknown.
+     *
+     * @param string $locale Locale such as "de" or "pt_BR".
+     * @return string
+     */
+    private function translationName(string $locale): string
+    {
+        $data = i18n::getData();
+        $name = str_contains($locale, '_') ? $data->localeName($locale) : $data->languageName($locale);
+
+        return $name ?: $locale;
     }
 
     /**

@@ -1,12 +1,14 @@
 # Silverstripe GitHub Module
 
-Promotes GitHub repositories on your website. Repository metadata (name, description, language, stars, forks, latest tag, etc.) is automatically synchronized from the GitHub API — so editors can focus on customizing the presentation with promotion titles, descriptions, and images without manual data entry.
+Promotes GitHub repositories on your website. Repository metadata (name, description, language, translations, stars, forks, latest tag, etc.) is automatically synchronized from the GitHub API — so editors can focus on customizing the presentation with promotion titles, descriptions, and images without manual data entry.
 
 ## Features
 
 - **Automatic metadata sync** — a BuildTask (`github-sync`) keeps repository information up to date automatically.
 - **Promotion fields** — editors can enhance each repository with a custom title, rich-text description, and image for frontend display.
 - **Elemental content element** — the `GitHubRepositoryListElement` renders a filtered, sorted, and limited list of repositories on any page.
+- **Translation detection** — the sync reads the `lang/` folder of each repository and stores which languages a module is translated into.
+- **Visitor filters** — editors choose per element which filters appear above the tiles: search, programming language, translations and account.
 - **Multi-account support** — sync and promote repositories from multiple GitHub accounts.
 - **Sync log** — every sync run is logged for transparency and debugging.
 
@@ -29,6 +31,7 @@ Silverstripe Fluent is optional. When installed, repository promotion titles, de
 
 ```bash
 composer require clesson-de/silverstripe-github
+composer vendor-expose
 ```
 
 Then run:
@@ -63,6 +66,12 @@ The task syncs all repositories for every active account and updates their metad
 
 > **Note:** Only **public** repositories are synced. Private repositories are automatically skipped during synchronization.
 
+### Translations
+
+For every repository the sync lists the files in its `lang/` folder at the latest tag (or the default branch if there is no tag yet) and stores the locales in `GitHubRepository.Translations`, e.g. `de,en,es,fr,it,nl`. Only files named like a locale with the extension `.yml` count (`de.yml`, `pt_BR.yml`, `sr@latin.yml`); other files such as `_manifest_exclude` are ignored. A repository without a `lang/` folder gets an empty value; if the request fails, the stored value is kept. This costs one additional API request per repository.
+
+In templates, `$TranslationList` provides `Locale`, `Code` (e.g. `DE`, `PT-BR`) and `Name` (the language name in the current locale), and `$TranslationNames` returns all names as one string.
+
 ## CMS Structure
 
 The **GitHub** admin section contains three tabs:
@@ -82,8 +91,30 @@ The `GitHubRepositoryListElement` can be added to any page with an Elemental are
 - **Filter by name** — partial match on repository name.
 - **Sort field and direction** — choose how repositories are ordered.
 - **Limit** — maximum number of repositories to display.
+- **Filters for visitors** — search, programming language, available languages (translations) and account, each enabled separately.
 
 If no filters are configured, the element renders nothing.
+
+### Filters for visitors
+
+The filters the editor enables appear above the tiles and filter them in the browser without a page reload. A selection filter only appears if the listed repositories contain at least two different values; the search only appears with at least two repositories. The filters work on the repositories the element lists, i.e. after the limit. Without JavaScript the filter bar stays hidden and all tiles are shown.
+
+The filter bar is the include `Clesson\Silverstripe\GitHub\Includes\GitHubRepositoryFilter`, which also loads `client/dist/js/repository-filter.js`. If your theme overrides `GitHubRepositoryListElement.ss`, add three things:
+
+```ss
+<div data-github-repository-list>
+    <% include Clesson\Silverstripe\GitHub\Includes\GitHubRepositoryFilter %>
+    <% loop $FilteredRepositories %>
+        <div $FilterAttributes> … </div>
+    <% end_loop %>
+</div>
+```
+
+- `data-github-repository-list` on an element that contains both the filter and the tiles,
+- the include where the filter bar should appear,
+- `$FilterAttributes` on the outer element of each tile.
+
+The module ships no CSS for the filter bar; style the classes `github-repository-filter`, `__field`, `__label`, `__input`, `__select` and `__empty` in your theme. Run `composer vendor-expose` after installing or updating so the script is published.
 
 ## Module Structure
 
@@ -92,13 +123,14 @@ silverstripe-github/
 ├── _config/
 │   └── config.yml
 ├── _config.php
+├── client/dist/js/      # repository-filter.js (visitor filters)
 ├── composer.json
 ├── lang/
 │   ├── de.yml
 │   └── en.yml
 ├── src/
 │   ├── Admins/          # GitHubAdmin (SingleRecordAdmin)
-│   ├── Constants/       # RepositoryStatus, RepositorySortField, SortDirection
+│   ├── Constants/       # RepositoryStatus, RepositorySortField, RepositoryFilterOption, SortDirection
 │   ├── Elements/        # GitHubRepositoryListElement
 │   ├── Forms/           # GridFieldConfig classes
 │   ├── Models/          # GitHubConfig, GitHubAccount, GitHubRepository, GitHubSyncLog

@@ -21,6 +21,9 @@
                     <% if $Language %>
                         <span class="github-repository-single__language">$Language</span>
                     <% end_if %>
+                    <% if $TranslationList %>
+                        <span class="github-repository-single__translations" title="$TranslationNames"><% loop $TranslationList %>$Code<% if not $IsLast %> · <% end_if %><% end_loop %></span>
+                    <% end_if %>
                     <% if $StargazersCount %>
                         <span class="github-repository-single__stars">&#9733; $StargazersCount</span>
                     <% end_if %>

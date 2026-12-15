@@ -34,6 +34,18 @@ class GitHubSyncService
     private const RAW_BASE_URL = 'https://raw.githubusercontent.com';
     private const PER_PAGE = 100;
 
+    /** Directory in a module repository that holds the translation files. */
+    private const LANG_DIRECTORY = 'lang';
+
+    /** Matches translation file names such as de.yml, pt_BR.yml or sr@latin.yml and captures the locale. */
+    private const TRANSLATION_FILE_PATTERN = '/^([a-z]{2,3}(?:_[A-Za-z]{2,4})?(?:@[a-z]+)?)\.yml$/';
+
+    /** HTTP status code GitHub returns when a path does not exist. */
+    private const HTTP_NOT_FOUND = 404;
+
+    /** HTTP status code of a successful request. */
+    private const HTTP_OK = 200;
+
     /**
      * Log lines collected during a single sync run.
      *
@@ -194,6 +206,14 @@ class GitHubSyncService
         $repo->LastSyncedAt    = DBDatetime::now()->Rfc2822();
         $repo->LatestTag       = $this->fetchLatestTag((string) ($data['full_name'] ?? ''));
 
+        $translations = $this->fetchTranslations(
+            $fullName,
+            $repo->LatestTag ?: (string) ($data['default_branch'] ?? '')
+        );
+        if ($translations !== null) {
+            $repo->Translations = implode(GitHubRepository::TRANSLATIONS_SEPARATOR, $translations);
+        }
+
         $hasReadme = $this->fetchHasReadme((string) ($data['full_name'] ?? ''), (string) ($data['default_branch'] ?? 'main'));
         $repo->HasReadme = $hasReadme;
         $repo->ReadmeUrl = $hasReadme
@@ -313,6 +333,79 @@ class GitHubSyncService
         }
 
         return '';
+    }
+
+    /**
+     * Fetches the locales a module ships translations for.
+     *
+     * Lists the files in the repository's lang/ directory at the given ref
+     * (the latest tag, so the released state is shown, or the default branch
+     * if there is no tag yet) and derives the locales from the file names.
+     *
+     * @param string $fullName The full repository name (e.g. "owner/repo").
+     * @param string $ref Tag or branch to read the directory from.
+     * @return array<int, string>|null Sorted locales, an empty array if the
+     *     repository has no lang/ directory, or null if the request failed and
+     *     the stored value should be kept.
+     */
+    private function fetchTranslations(string $fullName, string $ref): ?array
+    {
+        if ($fullName === '' || $ref === '') {
+            return null;
+        }
+
+        try {
+            $response = $this->getClient()->get('/repos/' . $fullName . '/contents/' . self::LANG_DIRECTORY, [
+                'query'       => ['ref' => $ref],
+                'http_errors' => false,
+            ]);
+        } catch (GuzzleException $e) {
+            Injector::inst()->get(LoggerInterface::class)->warning(
+                'GitHub translations request failed for ' . $fullName . ': ' . $e->getMessage()
+            );
+            return null;
+        }
+
+        if ($response->getStatusCode() === self::HTTP_NOT_FOUND) {
+            return [];
+        }
+
+        if ($response->getStatusCode() !== self::HTTP_OK) {
+            return null;
+        }
+
+        $entries = json_decode((string) $response->getBody(), true);
+
+        return is_array($entries) ? self::extractLocales($entries) : null;
+    }
+
+    /**
+     * Derives the sorted locales from the entries of a GitHub contents listing.
+     *
+     * Only files named like a locale with the extension .yml count; other
+     * files (e.g. _manifest_exclude) and directories are ignored.
+     *
+     * @param array<int, array<string, mixed>> $entries Entries as returned by the contents API.
+     * @return array<int, string>
+     */
+    public static function extractLocales(array $entries): array
+    {
+        $locales = [];
+
+        foreach ($entries as $entry) {
+            if (($entry['type'] ?? '') !== 'file') {
+                continue;
+            }
+
+            if (preg_match(self::TRANSLATION_FILE_PATTERN, (string) ($entry['name'] ?? ''), $matches)) {
+                $locales[] = $matches[1];
+            }
+        }
+
+        $locales = array_values(array_unique($locales));
+        sort($locales);
+
+        return $locales;
     }
 
     /**

@@ -34,6 +34,8 @@ en:
     DESCRIPTION: 'Description'
     HTML_URL: 'URL'
     LANGUAGE: 'Language'
+    TRANSLATIONS: 'Translations'
+    TRANSLATIONS_DESC: 'Detected from the files in the lang/ folder of the latest tag.'
     DEFAULT_BRANCH: 'Default branch'
     IS_FORK: 'Fork'
     STARGAZERS_COUNT: 'Stars'
@@ -91,6 +93,14 @@ en:
     NAME_CONTAINS: 'Name: "{name}"'
     ALL_REPOSITORIES: 'All repositories'
     NO_REPOSITORIES: 'No repositories found.'
+    FRONTEND_FILTERS: 'Filters for visitors'
+    FRONTEND_FILTERS_DESCRIPTION: 'Shown above the tiles so visitors can narrow down the list. A selection filter only appears if the list contains at least two different values.'
+    FILTER_SEARCH: 'Search'
+    FILTER_LANGUAGE: 'Programming language'
+    FILTER_TRANSLATION: 'Available in'
+    FILTER_ACCOUNT: 'Account'
+    FILTER_ALL: 'All'
+    FILTER_NO_MATCHES: 'No repositories match the filter.'
 
   Clesson\Silverstripe\GitHub\Elements\GitHubRepositorySingleElement:
     SINGULARNAME: 'GitHub Repository (Single)'
@@ -103,6 +113,12 @@ en:
     LANGUAGE: 'Language'
     GITHUB_UPDATED_AT: 'Updated on GitHub'
     GITHUB_CREATED_AT: 'Created on GitHub'
+
+  Clesson\Silverstripe\GitHub\Constants\RepositoryFilterOption:
+    SEARCH: 'Search'
+    LANGUAGE: 'Programming language'
+    TRANSLATION: 'Available languages (translations)'
+    ACCOUNT: 'Account'
 
   Clesson\Silverstripe\GitHub\Constants\SortDirection:
     ASC: 'Ascending'

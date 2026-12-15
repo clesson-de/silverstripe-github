@@ -34,6 +34,8 @@ de:
     DESCRIPTION: 'Beschreibung'
     HTML_URL: 'URL'
     LANGUAGE: 'Sprache'
+    TRANSLATIONS: 'Übersetzungen'
+    TRANSLATIONS_DESC: 'Ermittelt aus den Dateien im Ordner lang/ des neuesten Tags.'
     DEFAULT_BRANCH: 'Standard-Branch'
     IS_FORK: 'Fork'
     STARGAZERS_COUNT: 'Sterne'
@@ -91,6 +93,14 @@ de:
     NAME_CONTAINS: 'Name: "{name}"'
     ALL_REPOSITORIES: 'Alle Repositories'
     NO_REPOSITORIES: 'Keine Repositories gefunden.'
+    FRONTEND_FILTERS: 'Filter für Besucher'
+    FRONTEND_FILTERS_DESCRIPTION: 'Erscheinen über den Kacheln, damit Besucher die Liste eingrenzen können. Ein Auswahlfilter erscheint nur, wenn die Liste mindestens zwei verschiedene Werte enthält.'
+    FILTER_SEARCH: 'Suche'
+    FILTER_LANGUAGE: 'Programmiersprache'
+    FILTER_TRANSLATION: 'Verfügbar in'
+    FILTER_ACCOUNT: 'Account'
+    FILTER_ALL: 'Alle'
+    FILTER_NO_MATCHES: 'Kein Repository passt zum Filter.'
 
   Clesson\Silverstripe\GitHub\Elements\GitHubRepositorySingleElement:
     SINGULARNAME: 'GitHub Repository (Einzeln)'
@@ -103,6 +113,12 @@ de:
     LANGUAGE: 'Sprache'
     GITHUB_UPDATED_AT: 'Aktualisiert auf GitHub'
     GITHUB_CREATED_AT: 'Erstellt auf GitHub'
+
+  Clesson\Silverstripe\GitHub\Constants\RepositoryFilterOption:
+    SEARCH: 'Suche'
+    LANGUAGE: 'Programmiersprache'
+    TRANSLATION: 'Verfügbare Sprachen (Übersetzungen)'
+    ACCOUNT: 'Account'
 
   Clesson\Silverstripe\GitHub\Constants\SortDirection:
     ASC: 'Aufsteigend'

@@ -1,12 +1,13 @@
-<div class="github-repository-list">
+<div class="github-repository-list" data-github-repository-list>
     <% if $ShowTitle && $Title %>
         <h2 class="github-repository-list__title">$Title</h2>
     <% end_if %>
 
     <% if $FilteredRepositories %>
+        <% include Clesson\Silverstripe\GitHub\Includes\GitHubRepositoryFilter %>
         <div class="github-repository-list__items">
             <% loop $FilteredRepositories %>
-                <div class="github-repository-list__item">
+                <div class="github-repository-list__item" $FilterAttributes>
                     <div class="github-repository-list__image" style="height: 200px">
                         <% if $PromotionImage %>
                             $PromotionImage.Fill(600, 200)
@@ -23,6 +24,9 @@
                     <div class="github-repository-list__meta">
                         <% if $Language %>
                             <span class="github-repository-list__language">$Language</span>
+                        <% end_if %>
+                        <% if $TranslationList %>
+                            <span class="github-repository-list__translations" title="$TranslationNames"><% loop $TranslationList %>$Code<% if not $IsLast %> · <% end_if %><% end_loop %></span>
                         <% end_if %>
                         <% if $StargazersCount %>
                             <span class="github-repository-list__stars">&#9733; $StargazersCount</span>
