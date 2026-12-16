@@ -144,4 +144,4 @@ silverstripe-github/
 
 ## License
 
-MIT. See [LICENSE](LICENSE) for details.
+BSD 3-Clause. See [LICENSE](LICENSE) for details.
