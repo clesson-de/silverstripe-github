@@ -209,6 +209,23 @@ silverstripe-github/
 └── README.md
 ```
 
+## Tests
+
+Standalone in the module directory (in-memory SQLite):
+
+```bash
+composer install
+vendor/bin/phpunit
+```
+
+`require-dev` installs `tests/stubs/project` as a small module that provides `Page` and `PageController` with content blocks, like a typical project. The Fluent tests are skipped unless Fluent is installed.
+
+Or from the consuming Silverstripe application's root:
+
+```bash
+vendor/bin/phpunit --bootstrap vendor/silverstripe/framework/tests/bootstrap.php vendor/clesson-de/silverstripe-github/tests
+```
+
 ## License
 
 BSD 3-Clause. See [LICENSE](LICENSE) for details.

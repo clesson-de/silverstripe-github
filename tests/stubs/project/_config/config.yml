@@ -1,0 +1,9 @@
+---
+Name: github-test-project-config
+After:
+  - '#elemental'
+---
+# Like a typical project: every page is built from content blocks.
+Page:
+  extensions:
+    - DNADesign\Elemental\Extensions\ElementalPageExtension

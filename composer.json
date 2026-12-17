@@ -20,19 +20,39 @@
     },
     "require-dev": {
         "clesson-de/silverstripe-codeguard": "^0.0.3",
-        "phpunit/phpunit": "^11.5"
+        "phpunit/phpunit": "^11.5",
+        "silverstripe/sqlite3": "^4",
+        "clesson-de/silverstripe-github-test-project": "^1"
     },
     "suggest": {
         "tractorcow/silverstripe-fluent": "Enables translation of repository promotion titles, descriptions, and images."
     },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "tests/stubs/project"
+        }
+    ],
     "autoload": {
         "psr-4": {
             "Clesson\\Silverstripe\\GitHub\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Clesson\\Silverstripe\\GitHub\\Tests\\": "tests/"
         }
     },
     "extra": {
         "expose": [
             "client/dist"
         ]
+    },
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true,
+            "silverstripe/vendor-plugin": true,
+            "silverstripe/recipe-plugin": true
+        }
     }
 }
