@@ -74,7 +74,15 @@ Jedes ausgewählte Repository bekommt eine echte Unterseite auf der Website. Auf
    - Template `Layout/GitHubRepositoryPage.ss`: rendert `$ElementalArea`, sonst nichts Festes
 6. **`GitHubRepository::Link()`**: veröffentlichte Detailseite → `DetailPage()->Link()`, sonst `HtmlUrl`. Dazu `getIsExternalLink()`, damit das Template `target="_blank"` nur bei GitHub-Links setzt. Listen- und Single-Element-Template auf `$Link` umstellen.
 
-### Phase 4: Elemente für die Repo-Seite
+### Phase 4: Elemente für die Repo-Seite ✅ (2026-12-17)
+
+> Umgesetzt mit diesen Erkenntnissen:
+> - Gemeinsames Verhalten steckt in `Traits/RepositoryPageElementTrait`, nicht in einer abstrakten Basisklasse: Elemental erzeugt für jede Unterklasse von `BaseElement` ein `singleton()`, das bei abstrakten Klassen scheitert.
+> - `Extensions/RepositoryElementsExtension` (an `SiteTree`) entfernt beide Elemente aus der Auswahl aller anderen Seitentypen.
+> - **Wichtig für Phase 5:** Elemental legt den Inhaltsbereich einer Seite nur an, wenn im Entwurfsmodus (`Versioned::DRAFT`) geschrieben wird. `addDefaultElements()` wechselt deshalb selbst in den Entwurfsmodus; der Sync-Task muss Seiten ebenfalls im Entwurfsmodus anlegen.
+> - Die Elemental-Registrierung für `GitHubRepositoryPage` steht jetzt in `_config/extensions.yml` statt in `_config.php` (Standard). Silverstripe wendet eine Extension auch bei doppelter Registrierung nur einmal an.
+> - Beide Seitentypen nutzen in `getCMSFields()` jetzt den Standard-Stil ohne `beforeUpdateCMSFields()`.
+> - Die Elemente erben die Rechte der Seite; nur die Listen-Elemente bleiben Administratoren vorbehalten.
 
 7. **`Elements/GitHubRepositoryReadmeElement`**: zeigt `ReadmeHTML` des Repositories der aktuellen Seite (in `<div lang="en">`). Liegt das Element nicht auf einer `GitHubRepositoryPage`, rendert es nichts.
 8. **`Elements/GitHubRepositoryHeaderElement`**: Name/Promotion-Titel, Beschreibung, neueste Version, `composer require {PackageName}`, Anforderungen, Lizenz, Sterne, Forks, Übersetzungen, Link zu GitHub.

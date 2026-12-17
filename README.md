@@ -148,12 +148,31 @@ On the website repository pages are ordinary child pages, so menus that follow t
 
 The templates of both elements already do this; update theme overrides that still link to `$HtmlUrl`.
 
+### Elements for repository pages
+
+Two content elements show the repository of the page they are placed on. They are offered only on repository pages (`RepositoryElementsExtension` removes them from the element types of other pages) and render nothing elsewhere.
+
+- **GitHubRepositoryHeaderElement** — description, latest version, license, programming language, translations, stars, forks, the `composer require` command, the requirements and a link to GitHub.
+- **GitHubRepositoryReadmeElement** — the README in an element with `lang="en"`. On pages in other languages it says that the documentation is only available in English.
+
+`GitHubRepositoryPage::addDefaultElements()` puts the elements listed in the `default_elements` config on a page that has none yet; the sync calls it once for each new page, so editors can rearrange or remove the elements afterwards. Change the list in your project config:
+
+```yaml
+Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage:
+  default_elements:
+    - Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryHeaderElement
+    - Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryReadmeElement
+```
+
+Config arrays are merged, so to drop a default element, replace the list in a `_config.php` with `Config::modify()->set(...)`.
+
 ## Module Structure
 
 ```
 silverstripe-github/
 ├── _config/
-│   └── config.yml
+│   ├── config.yml
+│   └── extensions.yml
 ├── _config.php
 ├── client/dist/js/      # repository-filter.js (visitor filters)
 ├── composer.json
@@ -163,13 +182,15 @@ silverstripe-github/
 ├── src/
 │   ├── Admins/          # GitHubAdmin (SingleRecordAdmin)
 │   ├── Constants/       # RepositoryStatus, RepositorySortField, RepositoryFilterOption, SortDirection
-│   ├── Elements/        # GitHubRepositoryListElement
+│   ├── Elements/        # List, single, header and README elements
+│   ├── Extensions/      # RepositoryElementsExtension
 │   ├── Forms/           # GridFieldConfig classes
 │   ├── Helpers/         # ReadmeHtmlCleaner
 │   ├── Models/          # GitHubConfig, GitHubAccount, GitHubRepository, GitHubSyncLog
 │   ├── Pages/           # GitHubRepositoryHolderPage, GitHubRepositoryPage
 │   ├── Services/        # GitHubSyncService, RepositoryFilter
-│   └── Tasks/           # GitHubSyncTask
+│   ├── Tasks/           # GitHubSyncTask
+│   └── Traits/          # RepositoryPageElementTrait
 ├── templates/
 │   └── Clesson/
 ├── LICENSE

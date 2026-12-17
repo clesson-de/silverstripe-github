@@ -1,8 +1,6 @@
 <?php
 
 use Clesson\Silverstripe\GitHub\Models\GitHubRepository;
-use Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage;
-use DNADesign\Elemental\Extensions\ElementalPageExtension;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorConfig;
 use SilverStripe\TinyMCE\TinyMCEConfig;
@@ -41,12 +39,5 @@ if (class_exists(FluentExtension::class)) {
         'PromotionTitle',
         'PromotionDescription',
         'PromotionImageID',
-    ]);
-}
-
-// Repository pages are built from content blocks. Sites whose Page class already has them keep their setup.
-if (!GitHubRepositoryPage::has_extension(ElementalPageExtension::class)) {
-    Config::modify()->merge(GitHubRepositoryPage::class, 'extensions', [
-        ElementalPageExtension::class,
     ]);
 }

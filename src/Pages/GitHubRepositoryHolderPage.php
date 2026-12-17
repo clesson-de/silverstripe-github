@@ -123,16 +123,16 @@ class GitHubRepositoryHolderPage extends Page
      */
     public function getCMSFields(): FieldList
     {
-        $this->beforeUpdateCMSFields(function (FieldList $fields): void {
-            $fields->removeByName(['FilterName', 'FilterLanguages', 'FilterAccounts', 'PublishNewPages']);
+        $fields = parent::getCMSFields();
 
-            $fields->addFieldsToTab('Root.Repositories', $this->buildRepositoryFields());
+        $fields->removeByName(['FilterName', 'FilterLanguages', 'FilterAccounts', 'PublishNewPages']);
 
-            $fields->fieldByName('Root.Repositories')
-                ->setTitle(_t(__CLASS__ . '.TAB_REPOSITORIES', 'Repositories'));
-        });
+        $fields->addFieldsToTab('Root.Repositories', $this->buildRepositoryFields());
 
-        return parent::getCMSFields();
+        $fields->fieldByName('Root.Repositories')
+            ->setTitle(_t(__CLASS__ . '.TAB_REPOSITORIES', 'Repositories'));
+
+        return $fields;
     }
 
     /**

@@ -115,6 +115,30 @@ de:
     TYPE: 'GitHub Repository'
     NO_REPOSITORY: 'Kein Repository ausgewählt.'
 
+  Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryHeaderElement:
+    SINGULARNAME: 'GitHub-Repository-Kopfbereich'
+    PLURALNAME: 'GitHub-Repository-Kopfbereiche'
+    CLASS_DESCRIPTION: 'Zeigt Version, Installationsbefehl, Anforderungen und Kennzahlen des Repositorys dieser Seite.'
+    TYPE: 'GitHub-Repository-Kopfbereich'
+    ONLY_ON_REPOSITORY_PAGE: 'Zeigt nur auf einer GitHub-Repository-Seite Inhalte.'
+    VERSION: 'Version'
+    LICENSE: 'Lizenz'
+    LANGUAGE: 'Programmiersprache'
+    TRANSLATIONS: 'Übersetzungen'
+    STARS: 'Sterne'
+    FORKS: 'Forks'
+    INSTALL: 'Installation'
+    REQUIREMENTS: 'Anforderungen'
+    VIEW_ON_GITHUB: 'Auf GitHub ansehen'
+
+  Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryReadmeElement:
+    SINGULARNAME: 'GitHub-Repository-README'
+    PLURALNAME: 'GitHub-Repository-READMEs'
+    CLASS_DESCRIPTION: 'Zeigt die README des Repositorys dieser Seite.'
+    TYPE: 'GitHub-Repository-README'
+    ONLY_ON_REPOSITORY_PAGE: 'Zeigt nur auf einer GitHub-Repository-Seite Inhalte.'
+    LANGUAGE_NOTICE: 'Diese Dokumentation ist nur auf Englisch verfügbar.'
+
   Clesson\Silverstripe\GitHub\Constants\RepositorySortField:
     NAME: 'Name'
     LANGUAGE: 'Sprache'

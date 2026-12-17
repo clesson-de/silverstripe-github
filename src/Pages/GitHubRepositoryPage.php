@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Clesson\Silverstripe\GitHub\Pages;
 
+use Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryHeaderElement;
+use Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryReadmeElement;
 use Clesson\Silverstripe\GitHub\Models\GitHubRepository;
+use DNADesign\Elemental\Models\BaseElement;
 use Page;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\ReadonlyField;
+use SilverStripe\Versioned\Versioned;
 
 /**
  * Page that presents one GitHub repository on the website.
@@ -68,6 +72,16 @@ class GitHubRepositoryPage extends Page
     ];
 
     /**
+     * Content elements, in this order, that addDefaultElements() puts on a new page.
+     *
+     * @var array<int, string>
+     */
+    private static array $default_elements = [
+        GitHubRepositoryHeaderElement::class,
+        GitHubRepositoryReadmeElement::class,
+    ];
+
+    /**
      * @inheritdoc
      */
     public function fieldLabels($includerelations = true): array
@@ -85,36 +99,83 @@ class GitHubRepositoryPage extends Page
      */
     public function getCMSFields(): FieldList
     {
-        $this->beforeUpdateCMSFields(function (FieldList $fields): void {
-            $fields->removeByName('RepositoryID');
+        $fields = parent::getCMSFields();
 
-            $repository = $this->Repository();
+        $fields->removeByName('RepositoryID');
 
-            /** @var ReadonlyField $repositoryField */
-            $repositoryField = ReadonlyField::create(
-                'RepositoryInfo',
-                $this->fieldLabel('Repository'),
-                $repository->exists() ? $repository->FullName : ''
-            );
-            $repositoryField->setDescription(_t(
-                __CLASS__ . '.REPOSITORY_DESC',
-                'The data of the repository is updated by the GitHub sync. Add your own content with the content blocks.'
-            ));
+        $repository = $this->Repository();
 
-            $fields->addFieldToTab('Root.Main', $repositoryField, 'Title');
+        /** @var ReadonlyField $repositoryField */
+        $repositoryField = ReadonlyField::create(
+            'RepositoryInfo',
+            $this->fieldLabel('Repository'),
+            $repository->exists() ? $repository->FullName : ''
+        );
+        $repositoryField->setDescription(_t(
+            __CLASS__ . '.REPOSITORY_DESC',
+            'The data of the repository is updated by the GitHub sync. Add your own content with the content blocks.'
+        ));
 
-            if (!$repository->exists()) {
-                $fields->addFieldToTab('Root.Main', LiteralField::create(
-                    'RepositoryMissing',
-                    '<p class="alert alert-warning">' . htmlspecialchars(_t(
-                        __CLASS__ . '.REPOSITORY_MISSING',
-                        'This page is not linked to a repository.'
-                    ), ENT_QUOTES | ENT_HTML5) . '</p>'
-                ), 'RepositoryInfo');
+        $fields->addFieldToTab('Root.Main', $repositoryField, 'Title');
+
+        if (!$repository->exists()) {
+            $fields->addFieldToTab('Root.Main', LiteralField::create(
+                'RepositoryMissing',
+                '<p class="alert alert-warning">' . htmlspecialchars(_t(
+                    __CLASS__ . '.REPOSITORY_MISSING',
+                    'This page is not linked to a repository.'
+                ), ENT_QUOTES | ENT_HTML5) . '</p>'
+            ), 'RepositoryInfo');
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Adds the configured default elements to the page's content area.
+     *
+     * The GitHub sync calls this once when it creates the page; afterwards the
+     * elements belong to the editors. Does nothing if the page has no content
+     * area or already contains elements. Works in the draft stage, because
+     * Elemental creates content areas only there; the elements are published
+     * together with the page.
+     *
+     * @return int Number of elements added.
+     */
+    public function addDefaultElements(): int
+    {
+        if (!$this->hasMethod('ElementalArea')) {
+            return 0;
+        }
+
+        return Versioned::withVersionedMode(function (): int {
+            Versioned::set_stage(Versioned::DRAFT);
+
+            if (!$this->ElementalAreaID) {
+                // Writing in the draft stage makes Elemental create the content area.
+                $this->write();
             }
-        });
 
-        return parent::getCMSFields();
+            $area = $this->ElementalArea();
+            if (!$area->exists() || $area->Elements()->exists()) {
+                return 0;
+            }
+
+            $added = 0;
+            foreach ((array) $this->config()->get('default_elements') as $elementClass) {
+                if (!is_a($elementClass, BaseElement::class, true)) {
+                    continue;
+                }
+
+                /** @var BaseElement $element */
+                $element = $elementClass::create();
+                $element->ParentID = $area->ID;
+                $element->Sort = ++$added;
+                $element->write();
+            }
+
+            return $added;
+        });
     }
 
     /**
