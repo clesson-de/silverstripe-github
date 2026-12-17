@@ -59,4 +59,25 @@ class GitHubRepositoryTest extends SapphireTest
         $this->assertStringContainsString('data-account="7"', $html);
         $this->assertStringContainsString('data-search="alpha says &quot;hi&quot; &amp; &lt;b&gt;more&lt;/b&gt;"', $html);
     }
+
+    public function testComposerHelpers(): void
+    {
+        $repository = GitHubRepository::create([
+            'PackageName'     => 'vendor/module',
+            'ComposerRequire' => '{"php":"^8.3","silverstripe/framework":"^6.0"}',
+        ]);
+
+        $this->assertSame('composer require vendor/module', $repository->getInstallCommand());
+        $this->assertSame(['php' => '^8.3', 'silverstripe/framework' => '^6.0'], $repository->getRequirements());
+        $this->assertSame(['php', 'silverstripe/framework'], $repository->getRequirementList()->column('Package'));
+    }
+
+    public function testComposerHelpersWithoutComposerJson(): void
+    {
+        $repository = GitHubRepository::create();
+
+        $this->assertSame('', $repository->getInstallCommand());
+        $this->assertSame([], $repository->getRequirements());
+        $this->assertSame(0, $repository->getRequirementList()->count());
+    }
 }

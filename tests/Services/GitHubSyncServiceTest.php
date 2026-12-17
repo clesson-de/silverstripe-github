@@ -38,4 +38,39 @@ class GitHubSyncServiceTest extends SapphireTest
     {
         $this->assertSame([], GitHubSyncService::extractLocales([]));
     }
+
+    public function testParseComposerJson(): void
+    {
+        $json = (string) json_encode([
+            'name'    => 'vendor/module',
+            'license' => ['MIT', 'BSD-3-Clause'],
+            'require' => [
+                'php'                    => '^8.3',
+                'silverstripe/framework' => '^6.0',
+                'invalid'                => ['^1'],
+            ],
+        ]);
+
+        $this->assertSame([
+            'name'    => 'vendor/module',
+            'license' => 'MIT, BSD-3-Clause',
+            'require' => [
+                'php'                    => '^8.3',
+                'silverstripe/framework' => '^6.0',
+            ],
+        ], GitHubSyncService::parseComposerJson($json));
+    }
+
+    public function testParseComposerJsonWithoutOptionalKeys(): void
+    {
+        $this->assertSame(
+            ['name' => '', 'license' => '', 'require' => []],
+            GitHubSyncService::parseComposerJson('{}')
+        );
+    }
+
+    public function testParseInvalidComposerJson(): void
+    {
+        $this->assertNull(GitHubSyncService::parseComposerJson('not json'));
+    }
 }

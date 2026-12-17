@@ -9,6 +9,7 @@ use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\Assets\Image;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
+use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\Forms\TextField;
 use SilverStripe\i18n\i18n;
@@ -40,6 +41,10 @@ use SilverStripe\Security\Permission;
  * @property string $LatestTag
  * @property bool $HasReadme
  * @property string $ReadmeUrl
+ * @property string $ReadmeHTML
+ * @property string $PackageName
+ * @property string $License
+ * @property string $ComposerRequire
  * @property int $DownloadsCount
  * @property string $Status
  * @property string $LastSyncedAt
@@ -51,6 +56,8 @@ use SilverStripe\Security\Permission;
  * @property-read ArrayList $TranslationList
  * @property-read string $TranslationNames
  * @property-read DBHTMLText $FilterAttributes
+ * @property-read ArrayList $RequirementList
+ * @property-read string $InstallCommand
  *
  * @package Clesson\Silverstripe\GitHub
  * @subpackage Models
@@ -98,6 +105,10 @@ class GitHubRepository extends DataObject
         'LatestTag'        => 'Varchar(100)',
         'HasReadme'        => 'Boolean',
         'ReadmeUrl'        => 'Varchar(512)',
+        'ReadmeHTML'       => 'HTMLFragment',
+        'PackageName'      => 'Varchar(200)',
+        'License'          => 'Varchar(100)',
+        'ComposerRequire'  => 'Text',
         'DownloadsCount'   => 'Int',
         'Status'           => 'Varchar(20)',
         'LastSyncedAt'     => 'DBDatetime',
@@ -180,6 +191,10 @@ class GitHubRepository extends DataObject
         $labels['LatestTag'] = _t(__CLASS__ . '.LATEST_TAG', 'Latest tag');
         $labels['HasReadme'] = _t(__CLASS__ . '.HAS_README', 'Has README');
         $labels['ReadmeUrl'] = _t(__CLASS__ . '.README_URL', 'README URL');
+        $labels['ReadmeHTML'] = _t(__CLASS__ . '.README_HTML', 'README');
+        $labels['PackageName'] = _t(__CLASS__ . '.PACKAGE_NAME', 'Package name');
+        $labels['License'] = _t(__CLASS__ . '.LICENSE', 'License');
+        $labels['ComposerRequire'] = _t(__CLASS__ . '.COMPOSER_REQUIRE', 'Requirements');
         $labels['DownloadsCount'] = _t(__CLASS__ . '.DOWNLOADS_COUNT', 'Downloads');
         $labels['Status'] = _t(__CLASS__ . '.STATUS', 'Status');
         $labels['LastSyncedAt'] = _t(__CLASS__ . '.LAST_SYNCED_AT', 'Last synced');
@@ -207,6 +222,7 @@ class GitHubRepository extends DataObject
             'Name', 'FullName', 'Description', 'HtmlUrl', 'Language', 'Translations',
             'DefaultBranch', 'IsFork', 'StargazersCount',
             'ForksCount', 'OpenIssuesCount', 'LatestTag', 'HasReadme', 'ReadmeUrl',
+            'ReadmeHTML', 'PackageName', 'License', 'ComposerRequire',
             'DownloadsCount', 'Status', 'LastSyncedAt',
             'GitHubCreatedAt', 'GitHubUpdatedAt', 'AccountID',
             'PromotionTitle', 'PromotionDescription', 'PromotionImageID',
@@ -214,6 +230,7 @@ class GitHubRepository extends DataObject
 
         $this->buildPromotionTab($fields);
         $this->buildMetadataTab($fields);
+        $this->buildReadmeTab($fields);
 
         $fields->fieldByName('Root.Main')
             ->setTitle(_t(__CLASS__ . '.TAB_PROMOTION', 'Promotion'));
@@ -287,6 +304,19 @@ class GitHubRepository extends DataObject
         /** @var ReadonlyField $readmeUrlField */
         $readmeUrlField = ReadonlyField::create('ReadmeUrl', $this->fieldLabel('ReadmeUrl'));
 
+        /** @var ReadonlyField $packageNameField */
+        $packageNameField = ReadonlyField::create('PackageName', $this->fieldLabel('PackageName'));
+
+        /** @var ReadonlyField $licenseField */
+        $licenseField = ReadonlyField::create('License', $this->fieldLabel('License'));
+
+        /** @var ReadonlyField $composerRequireField */
+        $composerRequireField = ReadonlyField::create('ComposerRequire', $this->fieldLabel('ComposerRequire'), $this->getRequirementSummary());
+        $composerRequireField->setDescription(_t(
+            __CLASS__ . '.COMPOSER_REQUIRE_DESC',
+            'Read from the composer.json of the latest tag.'
+        ));
+
         /** @var ReadonlyField $downloadsCountField */
         $downloadsCountField = ReadonlyField::create('DownloadsCount', $this->fieldLabel('DownloadsCount'));
 
@@ -312,6 +342,9 @@ class GitHubRepository extends DataObject
             $latestTagField,
             $hasReadmeField,
             $readmeUrlField,
+            $packageNameField,
+            $licenseField,
+            $composerRequireField,
             $downloadsCountField,
             $statusField,
             $lastSyncedAtField,
@@ -321,6 +354,88 @@ class GitHubRepository extends DataObject
 
         $fields->fieldByName('Root.Metadata')
             ->setTitle(_t(__CLASS__ . '.TAB_METADATA', 'Metadata'));
+    }
+
+    /**
+     * Adds a read-only preview of the synced README.
+     *
+     * @param FieldList $fields
+     * @return void
+     */
+    private function buildReadmeTab(FieldList $fields): void
+    {
+        $readme = (string) $this->ReadmeHTML !== ''
+            ? '<div class="github-readme-preview" lang="en">' . $this->ReadmeHTML . '</div>'
+            : '<p class="message notice">' . htmlspecialchars(
+                _t(__CLASS__ . '.README_EMPTY', 'No README has been synced yet.'),
+                ENT_QUOTES | ENT_HTML5
+            ) . '</p>';
+
+        $fields->addFieldToTab('Root.Readme', LiteralField::create('ReadmePreview', $readme));
+
+        $fields->fieldByName('Root.Readme')
+            ->setTitle($this->fieldLabel('ReadmeHTML'));
+    }
+
+    /**
+     * Returns the packages and version constraints of the composer.json require section.
+     *
+     * @return array<string, string> Package name => constraint.
+     */
+    public function getRequirements(): array
+    {
+        $requirements = json_decode((string) $this->ComposerRequire, true);
+
+        if (!is_array($requirements)) {
+            return [];
+        }
+
+        return array_map('strval', array_filter($requirements, 'is_scalar'));
+    }
+
+    /**
+     * Returns the requirements for templates, each with Package and Constraint.
+     *
+     * @return ArrayList
+     */
+    public function getRequirementList(): ArrayList
+    {
+        $list = ArrayList::create();
+
+        foreach ($this->getRequirements() as $package => $constraint) {
+            $list->push(ArrayData::create([
+                'Package'    => $package,
+                'Constraint' => $constraint,
+            ]));
+        }
+
+        return $list;
+    }
+
+    /**
+     * Returns the command that installs the package, e.g. "composer require vendor/name".
+     *
+     * @return string Empty if the repository has no composer.json.
+     */
+    public function getInstallCommand(): string
+    {
+        return $this->PackageName ? 'composer require ' . $this->PackageName : '';
+    }
+
+    /**
+     * Returns the requirements as one line per package for the CMS.
+     *
+     * @return string
+     */
+    private function getRequirementSummary(): string
+    {
+        $lines = [];
+
+        foreach ($this->getRequirements() as $package => $constraint) {
+            $lines[] = $package . ' ' . $constraint;
+        }
+
+        return implode(', ', $lines);
     }
 
     /**

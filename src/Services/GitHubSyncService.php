@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clesson\Silverstripe\GitHub\Services;
 
 use Clesson\Silverstripe\GitHub\Constants\RepositoryStatus;
+use Clesson\Silverstripe\GitHub\Helpers\ReadmeHtmlCleaner;
 use Clesson\Silverstripe\GitHub\Models\GitHubAccount;
 use Clesson\Silverstripe\GitHub\Models\GitHubConfig;
 use Clesson\Silverstripe\GitHub\Models\GitHubRepository;
@@ -31,8 +32,19 @@ class GitHubSyncService
     use Injectable;
 
     private const API_BASE_URL = 'https://api.github.com';
-    private const RAW_BASE_URL = 'https://raw.githubusercontent.com';
     private const PER_PAGE = 100;
+
+    /** Media type that makes the API return the README rendered as HTML. */
+    private const MEDIA_TYPE_HTML = 'application/vnd.github.html+json';
+
+    /** Media type that makes the API return the raw content of a file. */
+    private const MEDIA_TYPE_RAW = 'application/vnd.github.raw+json';
+
+    /** File that describes a Composer package. */
+    private const COMPOSER_FILE = 'composer.json';
+
+    /** Separator between several licenses of one package. */
+    private const LICENSE_SEPARATOR = ', ';
 
     /** Directory in a module repository that holds the translation files. */
     private const LANG_DIRECTORY = 'lang';
@@ -206,19 +218,16 @@ class GitHubSyncService
         $repo->LastSyncedAt    = DBDatetime::now()->Rfc2822();
         $repo->LatestTag       = $this->fetchLatestTag((string) ($data['full_name'] ?? ''));
 
-        $translations = $this->fetchTranslations(
-            $fullName,
-            $repo->LatestTag ?: (string) ($data['default_branch'] ?? '')
-        );
+        // Read files at the latest tag so the released state is shown, or at the default branch if there is no tag yet.
+        $ref = $repo->LatestTag ?: (string) ($data['default_branch'] ?? '');
+
+        $translations = $this->fetchTranslations($fullName, $ref);
         if ($translations !== null) {
             $repo->Translations = implode(GitHubRepository::TRANSLATIONS_SEPARATOR, $translations);
         }
 
-        $hasReadme = $this->fetchHasReadme((string) ($data['full_name'] ?? ''), (string) ($data['default_branch'] ?? 'main'));
-        $repo->HasReadme = $hasReadme;
-        $repo->ReadmeUrl = $hasReadme
-            ? (string) ($data['html_url'] ?? '') . '/blob/' . (string) ($data['default_branch'] ?? 'main') . '/README.md'
-            : '';
+        $this->syncReadme($repo, $ref);
+        $this->syncComposerData($repo, $ref);
 
         $repo->DownloadsCount = $this->fetchDownloadsCount((string) ($data['full_name'] ?? ''));
 
@@ -409,32 +418,134 @@ class GitHubSyncService
     }
 
     /**
-     * Checks whether a repository has a README file via a HEAD request
-     * to the raw content URL. This does not count against the API rate limit.
+     * Stores the README of a repository as cleaned HTML, together with its URL on GitHub.
+     *
+     * If the repository has no README, the fields are cleared; if the request
+     * fails, the stored values are kept.
+     *
+     * @param GitHubRepository $repo
+     * @param string $ref Tag or branch to read the README from.
+     * @return void
+     */
+    private function syncReadme(GitHubRepository $repo, string $ref): void
+    {
+        $html = $this->fetchFile($repo->FullName, '/readme', $ref, self::MEDIA_TYPE_HTML);
+
+        if ($html === null) {
+            return;
+        }
+
+        if ($html === '') {
+            $repo->HasReadme = false;
+            $repo->ReadmeUrl = '';
+            $repo->ReadmeHTML = '';
+            return;
+        }
+
+        $repo->HasReadme = true;
+        $repo->ReadmeUrl = $repo->HtmlUrl . '/blob/' . $ref . '/' . ReadmeHtmlCleaner::extractPath($html);
+        $repo->ReadmeHTML = ReadmeHtmlCleaner::clean($html, $repo->FullName, $ref);
+    }
+
+    /**
+     * Stores package name, license and requirements from the composer.json of a repository.
+     *
+     * If the repository has no valid composer.json, the fields are cleared; if
+     * the request fails, the stored values are kept.
+     *
+     * @param GitHubRepository $repo
+     * @param string $ref Tag or branch to read the file from.
+     * @return void
+     */
+    private function syncComposerData(GitHubRepository $repo, string $ref): void
+    {
+        $json = $this->fetchFile($repo->FullName, '/contents/' . self::COMPOSER_FILE, $ref, self::MEDIA_TYPE_RAW);
+
+        if ($json === null) {
+            return;
+        }
+
+        $composer = self::parseComposerJson($json);
+
+        $repo->PackageName = $composer['name'] ?? '';
+        $repo->License = $composer['license'] ?? '';
+        $repo->ComposerRequire = !empty($composer['require'])
+            ? (string) json_encode($composer['require'], JSON_UNESCAPED_SLASHES)
+            : '';
+    }
+
+    /**
+     * Reads the package name, license and require section from the content of a composer.json.
+     *
+     * @param string $json Content of the file.
+     * @return array{name: string, license: string, require: array<string, string>}|null
+     *     The values, or null if the content is not a valid composer.json.
+     */
+    public static function parseComposerJson(string $json): ?array
+    {
+        $data = json_decode($json, true);
+
+        if (!is_array($data)) {
+            return null;
+        }
+
+        $license = $data['license'] ?? '';
+        if (is_array($license)) {
+            $license = implode(self::LICENSE_SEPARATOR, array_filter($license, 'is_string'));
+        }
+
+        $require = [];
+        foreach ((array) ($data['require'] ?? []) as $package => $constraint) {
+            if (is_string($package) && is_string($constraint)) {
+                $require[$package] = $constraint;
+            }
+        }
+
+        return [
+            'name'    => is_string($data['name'] ?? null) ? $data['name'] : '',
+            'license' => is_string($license) ? $license : '',
+            'require' => $require,
+        ];
+    }
+
+    /**
+     * Fetches a file of a repository through the API in the given media type.
      *
      * @param string $fullName The full repository name (e.g. "owner/repo").
-     * @param string $defaultBranch The default branch name.
-     * @return bool
+     * @param string $path API path below the repository, e.g. "/readme" or "/contents/composer.json".
+     * @param string $ref Tag or branch to read the file from.
+     * @param string $mediaType Accept header value.
+     * @return string|null The content, an empty string if the file does not
+     *     exist, or null if the request failed and stored values should be kept.
      */
-    private function fetchHasReadme(string $fullName, string $defaultBranch): bool
+    private function fetchFile(string $fullName, string $path, string $ref, string $mediaType): ?string
     {
-        if ($fullName === '') {
-            return false;
+        if ($fullName === '' || $ref === '') {
+            return null;
         }
-
-        $url = self::RAW_BASE_URL . '/' . $fullName . '/' . $defaultBranch . '/README.md';
 
         try {
-            $client = new Client();
-            $response = $client->head($url, [
+            $response = $this->getClient()->get('/repos/' . $fullName . $path, [
+                'query'       => ['ref' => $ref],
+                'headers'     => ['Accept' => $mediaType],
                 'http_errors' => false,
-                'headers'     => ['User-Agent' => 'SilverStripe-GitHub-Sync/1.0'],
             ]);
-
-            return $response->getStatusCode() === 200;
         } catch (GuzzleException $e) {
-            return false;
+            Injector::inst()->get(LoggerInterface::class)->warning(
+                'GitHub request ' . $path . ' failed for ' . $fullName . ': ' . $e->getMessage()
+            );
+            return null;
         }
+
+        if ($response->getStatusCode() === self::HTTP_NOT_FOUND) {
+            return '';
+        }
+
+        if ($response->getStatusCode() !== self::HTTP_OK) {
+            return null;
+        }
+
+        return (string) $response->getBody();
     }
 
     /**

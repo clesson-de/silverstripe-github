@@ -7,6 +7,7 @@ Promotes GitHub repositories on your website. Repository metadata (name, descrip
 - **Automatic metadata sync** — a BuildTask (`github-sync`) keeps repository information up to date automatically.
 - **Promotion fields** — editors can enhance each repository with a custom title, rich-text description, and image for frontend display.
 - **Elemental content element** — the `GitHubRepositoryListElement` renders a filtered, sorted, and limited list of repositories on any page.
+- **README and Composer data** — the sync stores each repository's README as HTML and reads package name, license and requirements from its `composer.json`.
 - **Translation detection** — the sync reads the `lang/` folder of each repository and stores which languages a module is translated into.
 - **Visitor filters** — editors choose per element which filters appear above the tiles: search, programming language, translations and account.
 - **Multi-account support** — sync and promote repositories from multiple GitHub accounts.
@@ -72,6 +73,19 @@ For every repository the sync lists the files in its `lang/` folder at the lates
 
 In templates, `$TranslationList` provides `Locale`, `Code` (e.g. `DE`, `PT-BR`) and `Name` (the language name in the current locale), and `$TranslationNames` returns all names as one string.
 
+### README and Composer data
+
+The sync reads both files at the latest tag (or the default branch if there is no tag yet). Repositories without the file get empty values; if a request fails, the stored values are kept. This costs two additional API requests per repository.
+
+- **README** — fetched from the GitHub API already rendered as HTML and stored in `GitHubRepository.ReadmeHTML`. Before it is stored, the first `<h1>` (it repeats the repository name), the heading permalink icons and, as a precaution, scripts and event handlers are removed. Relative links are turned into links to the file on GitHub and relative images into `raw.githubusercontent.com` URLs, both at the same tag. In-page links such as `#installation` keep working. The field is stored without shortcode processing, so code samples in the README are shown as they are. Editors see a preview in the **README** tab of a repository.
+- **Composer data** — `PackageName`, `License` (several licenses separated by commas) and `ComposerRequire` (the `require` section as JSON).
+
+In templates, `$InstallCommand` returns e.g. `composer require vendor/module`, and `$RequirementList` provides `Package` and `Constraint`. The README is written in English, so wrap it in an element with `lang="en"` on pages in other languages:
+
+```ss
+<div class="github-readme" lang="en">$ReadmeHTML</div>
+```
+
 ## CMS Structure
 
 The **GitHub** admin section contains three tabs:
@@ -133,6 +147,7 @@ silverstripe-github/
 │   ├── Constants/       # RepositoryStatus, RepositorySortField, RepositoryFilterOption, SortDirection
 │   ├── Elements/        # GitHubRepositoryListElement
 │   ├── Forms/           # GridFieldConfig classes
+│   ├── Helpers/         # ReadmeHtmlCleaner
 │   ├── Models/          # GitHubConfig, GitHubAccount, GitHubRepository, GitHubSyncLog
 │   ├── Services/        # GitHubSyncService
 │   └── Tasks/           # GitHubSyncTask
