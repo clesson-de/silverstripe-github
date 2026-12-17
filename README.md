@@ -13,6 +13,7 @@ Promotes GitHub repositories on your website. Repository metadata (name, descrip
 - **Visitor filters** — editors choose per element which filters appear above the tiles: search, programming language, translations and account.
 - **Multi-account support** — sync and promote repositories from multiple GitHub accounts.
 - **Sync log** — every sync run is logged for transparency and debugging.
+- **Six languages** — the CMS interface and frontend texts are translated into English, German, French, Italian, Dutch and Spanish.
 
 ## Requirements
 
@@ -189,8 +190,7 @@ silverstripe-github/
 ├── client/dist/js/      # repository-filter.js (visitor filters)
 ├── composer.json
 ├── lang/
-│   ├── de.yml
-│   └── en.yml
+│   └── en.yml, de.yml, fr.yml, it.yml, nl.yml, es.yml
 ├── src/
 │   ├── Admins/          # GitHubAdmin (SingleRecordAdmin)
 │   ├── Constants/       # RepositoryStatus, RepositorySortField, RepositoryFilterOption, SortDirection

@@ -1,0 +1,193 @@
+nl:
+  Clesson\Silverstripe\GitHub\Common:
+    ID: 'ID'
+    CREATED: 'Aangemaakt'
+    LAST_EDITED: 'Laatst bewerkt'
+
+  Clesson\Silverstripe\GitHub\Admins\GitHubAdmin:
+    MENUTITLE: 'GitHub'
+
+  Clesson\Silverstripe\GitHub\Models\GitHubConfig:
+    TITLE: 'GitHub-configuratie'
+    API_TOKEN: 'API-token'
+    API_TOKEN_DESCRIPTION: 'GitHub Personal Access Token. Vereist voor de synchronisatie (5.000 verzoeken/uur). Zonder token is de API beperkt tot 60 verzoeken/uur.'
+    ACCOUNTS: 'Accounts'
+    REPOSITORIES: 'Repositories'
+    SYNCHRONIZATION: 'Synchronisatie'
+    SYNC_LOGS: 'Synchronisatielogboek'
+    ADMINISTRATION: 'Beheer'
+
+  Clesson\Silverstripe\GitHub\Models\GitHubAccount:
+    SINGULARNAME: 'Account'
+    PLURALNAME: 'Accounts'
+    USERNAME: 'Gebruikersnaam'
+    ACTIVE: 'Actief'
+    REPOSITORIES: 'Repositories'
+    REPOSITORY_COUNT: 'Repositories'
+    UNTITLED: 'Nieuw account'
+
+  Clesson\Silverstripe\GitHub\Models\GitHubRepository:
+    SINGULARNAME: 'Repository'
+    PLURALNAME: 'Repositories'
+    NAME: 'Naam'
+    FULL_NAME: 'Volledige naam'
+    DESCRIPTION: 'Beschrijving'
+    HTML_URL: 'URL'
+    LANGUAGE: 'Taal'
+    TRANSLATIONS: 'Vertalingen'
+    TRANSLATIONS_DESC: 'Bepaald aan de hand van de bestanden in de map lang/ van de nieuwste tag.'
+    DEFAULT_BRANCH: 'Standaardbranch'
+    IS_FORK: 'Fork'
+    STARGAZERS_COUNT: 'Sterren'
+    FORKS_COUNT: 'Forks'
+    OPEN_ISSUES_COUNT: 'Open issues'
+    LATEST_TAG: 'Laatste tag'
+    HAS_README: 'Heeft README'
+    README_URL: 'README-URL'
+    README_HTML: 'README'
+    README_EMPTY: 'Er is nog geen README gesynchroniseerd.'
+    PACKAGE_NAME: 'Pakketnaam'
+    LICENSE: 'Licentie'
+    COMPOSER_REQUIRE: 'Vereisten'
+    COMPOSER_REQUIRE_DESC: 'Gelezen uit de composer.json van de nieuwste tag.'
+    DOWNLOADS_COUNT: 'Downloads'
+    YES: 'Ja'
+    'NO': 'Nee'
+    STATUS: 'Status'
+    LAST_SYNCED_AT: 'Laatst gesynchroniseerd'
+    GITHUB_CREATED_AT: 'Aangemaakt op GitHub'
+    GITHUB_UPDATED_AT: 'Bijgewerkt op GitHub'
+    ACCOUNT: 'Account'
+    DETAIL_PAGE: 'Pagina'
+    DETAIL_PAGE_SUPPRESSED: 'Geen repositorypagina aanmaken'
+    DETAIL_PAGE_SUPPRESSED_DESC: 'Wordt automatisch ingesteld wanneer de repositorypagina wordt gearchiveerd, zodat de GitHub-synchronisatie haar niet opnieuw aanmaakt. Schakel het uit om bij de volgende synchronisatie een nieuwe pagina te krijgen.'
+    PROMOTION_TITLE: 'Titel'
+    PROMOTION_DESCRIPTION: 'Beschrijving'
+    PROMOTION_IMAGE: 'Afbeelding'
+    TAB_PROMOTION: 'Promotie'
+    TAB_METADATA: 'Metadata'
+    UNTITLED: 'Nieuwe repository'
+
+  Clesson\Silverstripe\GitHub\Models\GitHubSyncLog:
+    SINGULARNAME: 'Synchronisatielogboekregel'
+    PLURALNAME: 'Synchronisatielogboekregels'
+    LOG: 'Logboek'
+    TITLE: 'Synchronisatielogboek van {date}'
+
+  Clesson\Silverstripe\GitHub\Constants\RepositoryStatus:
+    ACTIVE: 'Actief'
+    DELETED: 'Verwijderd'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldFilter_Account:
+    LABEL: 'Account'
+    ALL_ACCOUNTS: 'Alle accounts'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldFilter_Language:
+    LABEL: 'Taal'
+    ALL_LANGUAGES: 'Alle talen'
+
+  Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryListElement:
+    SINGULARNAME: 'GitHub-repositorylijst'
+    PLURALNAME: 'GitHub-repositorylijsten'
+    TYPE: 'GitHub-repositories'
+    FILTER_NAME: 'Filteren op naam'
+    FILTER_NAME_DESCRIPTION: 'Alleen repositories tonen waarvan de naam deze tekst bevat.'
+    FILTER_LANGUAGES: 'Filteren op taal'
+    FILTER_ACCOUNTS: 'Filteren op account'
+    SORT_FIELD: 'Sorteren op'
+    SORT_DIRECTION: 'Sorteervolgorde'
+    LIMIT: 'Limiet'
+    LIMIT_DESCRIPTION: 'Maximaal aantal te tonen repositories. Leeg laten of 0 voor geen limiet.'
+    ACCOUNTS_SELECTED: 'account(s)'
+    NAME_CONTAINS: 'Naam: "{name}"'
+    ALL_REPOSITORIES: 'Alle repositories'
+    NO_REPOSITORIES: 'Geen repositories gevonden.'
+    FRONTEND_FILTERS: 'Filters voor bezoekers'
+    FRONTEND_FILTERS_DESCRIPTION: 'Worden boven de tegels getoond, zodat bezoekers de lijst kunnen verfijnen. Een keuzefilter verschijnt alleen als de lijst minstens twee verschillende waarden bevat.'
+    FILTER_SEARCH: 'Zoeken'
+    FILTER_LANGUAGE: 'Programmeertaal'
+    FILTER_TRANSLATION: 'Beschikbaar in'
+    FILTER_ACCOUNT: 'Account'
+    FILTER_ALL: 'Alle'
+    FILTER_NO_MATCHES: 'Geen repositories komen overeen met het filter.'
+
+  Clesson\Silverstripe\GitHub\Elements\GitHubRepositorySingleElement:
+    SINGULARNAME: 'GitHub-repository (enkel)'
+    PLURALNAME: 'GitHub-repositories (enkel)'
+    TYPE: 'GitHub-repository'
+    NO_REPOSITORY: 'Geen repository geselecteerd.'
+
+  Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryHeaderElement:
+    SINGULARNAME: 'GitHub-repositorykop'
+    PLURALNAME: 'GitHub-repositorykoppen'
+    CLASS_DESCRIPTION: 'Toont versie, installatieopdracht, vereisten en kerncijfers van de repository van deze pagina.'
+    TYPE: 'GitHub-repositorykop'
+    ONLY_ON_REPOSITORY_PAGE: 'Toont alleen inhoud op een GitHub-repositorypagina.'
+    VERSION: 'Versie'
+    LICENSE: 'Licentie'
+    LANGUAGE: 'Programmeertaal'
+    TRANSLATIONS: 'Vertalingen'
+    STARS: 'Sterren'
+    FORKS: 'Forks'
+    INSTALL: 'Installatie'
+    REQUIREMENTS: 'Vereisten'
+    VIEW_ON_GITHUB: 'Bekijken op GitHub'
+
+  Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryReadmeElement:
+    SINGULARNAME: 'GitHub-repository-README'
+    PLURALNAME: 'GitHub-repository-README’s'
+    CLASS_DESCRIPTION: 'Toont de README van de repository van deze pagina.'
+    TYPE: 'GitHub-repository-README'
+    ONLY_ON_REPOSITORY_PAGE: 'Toont alleen inhoud op een GitHub-repositorypagina.'
+    LANGUAGE_NOTICE: 'Deze documentatie is alleen in het Engels beschikbaar.'
+
+  Clesson\Silverstripe\GitHub\Constants\RepositorySortField:
+    NAME: 'Naam'
+    LANGUAGE: 'Taal'
+    GITHUB_UPDATED_AT: 'Bijgewerkt op GitHub'
+    GITHUB_CREATED_AT: 'Aangemaakt op GitHub'
+
+  Clesson\Silverstripe\GitHub\Constants\RepositoryFilterOption:
+    SEARCH: 'Zoeken'
+    LANGUAGE: 'Programmeertaal'
+    TRANSLATION: 'Beschikbare talen (vertalingen)'
+    ACCOUNT: 'Account'
+
+  Clesson\Silverstripe\GitHub\Constants\SortDirection:
+    ASC: 'Oplopend'
+    DESC: 'Aflopend'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldFilter_RepoStatus:
+    LABEL: 'Status'
+    ALL_STATUSES: 'Alle statussen'
+
+  Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryHolderPage:
+    SINGULARNAME: 'GitHub-repositoryoverzichtspagina'
+    PLURALNAME: 'GitHub-repositoryoverzichtspagina’s'
+    CLASS_DESCRIPTION: 'Toont GitHub-repositories, elk op een eigen pagina die de GitHub-synchronisatie aanmaakt.'
+    FILTER_NAME: 'Filteren op naam'
+    FILTER_NAME_DESC: 'Alleen repositories waarvan de naam deze tekst bevat.'
+    FILTER_LANGUAGES: 'Filteren op taal'
+    FILTER_ACCOUNTS: 'Filteren op account'
+    PUBLISH_NEW_PAGES: 'Nieuwe pagina’s direct publiceren'
+    PUBLISH_NEW_PAGES_DESC: 'Anders maakt de synchronisatie nieuwe pagina’s aan als concept, zodat u ze kunt aanvullen voordat u ze publiceert.'
+    REPOSITORY_PAGES: 'Repositorypagina’s'
+    TAB_REPOSITORIES: 'Repositories'
+    NO_FILTER_NOTICE: 'Kies minstens één account, taal of naam. Tot die tijd maakt de GitHub-synchronisatie geen repositorypagina’s aan.'
+
+  Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage:
+    SINGULARNAME: 'GitHub-repositorypagina'
+    PLURALNAME: 'GitHub-repositorypagina’s'
+    CLASS_DESCRIPTION: 'Stelt een GitHub-repository voor. Wordt door de GitHub-synchronisatie aangemaakt onder een repositoryoverzichtspagina.'
+    REPOSITORY: 'Repository'
+    REPOSITORY_DESC: 'De gegevens van de repository worden bijgewerkt door de GitHub-synchronisatie. Voeg uw eigen inhoud toe met de inhoudsblokken.'
+    REPOSITORY_MISSING: 'Deze pagina is niet aan een repository gekoppeld.'
+
+  Clesson\Silverstripe\GitHub\Forms\GridFieldConfig_RepositoryPagesInGitHubRepositoryHolderPage:
+    PUBLISH_STATE: 'Status'
+    STATE_DRAFT: 'Concept'
+    STATE_MODIFIED: 'Gewijzigd'
+    STATE_PUBLISHED: 'Gepubliceerd'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldAction_EditPage:
+    EDIT: 'Pagina bewerken'

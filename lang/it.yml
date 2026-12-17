@@ -1,0 +1,193 @@
+it:
+  Clesson\Silverstripe\GitHub\Common:
+    ID: 'ID'
+    CREATED: 'Creato'
+    LAST_EDITED: 'Ultima modifica'
+
+  Clesson\Silverstripe\GitHub\Admins\GitHubAdmin:
+    MENUTITLE: 'GitHub'
+
+  Clesson\Silverstripe\GitHub\Models\GitHubConfig:
+    TITLE: 'Configurazione GitHub'
+    API_TOKEN: 'Token API'
+    API_TOKEN_DESCRIPTION: 'Personal Access Token di GitHub. Necessario per la sincronizzazione (5.000 richieste/ora). Senza token l’API è limitata a 60 richieste/ora.'
+    ACCOUNTS: 'Account'
+    REPOSITORIES: 'Repository'
+    SYNCHRONIZATION: 'Sincronizzazione'
+    SYNC_LOGS: 'Registro di sincronizzazione'
+    ADMINISTRATION: 'Amministrazione'
+
+  Clesson\Silverstripe\GitHub\Models\GitHubAccount:
+    SINGULARNAME: 'Account'
+    PLURALNAME: 'Account'
+    USERNAME: 'Nome utente'
+    ACTIVE: 'Attivo'
+    REPOSITORIES: 'Repository'
+    REPOSITORY_COUNT: 'Repository'
+    UNTITLED: 'Nuovo account'
+
+  Clesson\Silverstripe\GitHub\Models\GitHubRepository:
+    SINGULARNAME: 'Repository'
+    PLURALNAME: 'Repository'
+    NAME: 'Nome'
+    FULL_NAME: 'Nome completo'
+    DESCRIPTION: 'Descrizione'
+    HTML_URL: 'URL'
+    LANGUAGE: 'Linguaggio'
+    TRANSLATIONS: 'Traduzioni'
+    TRANSLATIONS_DESC: 'Rilevate dai file nella cartella lang/ del tag più recente.'
+    DEFAULT_BRANCH: 'Branch predefinito'
+    IS_FORK: 'Fork'
+    STARGAZERS_COUNT: 'Stelle'
+    FORKS_COUNT: 'Fork'
+    OPEN_ISSUES_COUNT: 'Issue aperte'
+    LATEST_TAG: 'Ultimo tag'
+    HAS_README: 'Ha un README'
+    README_URL: 'URL del README'
+    README_HTML: 'README'
+    README_EMPTY: 'Non è ancora stato sincronizzato alcun README.'
+    PACKAGE_NAME: 'Nome del pacchetto'
+    LICENSE: 'Licenza'
+    COMPOSER_REQUIRE: 'Requisiti'
+    COMPOSER_REQUIRE_DESC: 'Letti dal composer.json del tag più recente.'
+    DOWNLOADS_COUNT: 'Download'
+    YES: 'Sì'
+    'NO': 'No'
+    STATUS: 'Stato'
+    LAST_SYNCED_AT: 'Ultima sincronizzazione'
+    GITHUB_CREATED_AT: 'Creato su GitHub'
+    GITHUB_UPDATED_AT: 'Aggiornato su GitHub'
+    ACCOUNT: 'Account'
+    DETAIL_PAGE: 'Pagina'
+    DETAIL_PAGE_SUPPRESSED: 'Non creare una pagina del repository'
+    DETAIL_PAGE_SUPPRESSED_DESC: 'Impostato automaticamente quando la pagina del repository viene archiviata, affinché la sincronizzazione GitHub non la crei di nuovo. Deselezionalo per ottenere una nuova pagina con la prossima sincronizzazione.'
+    PROMOTION_TITLE: 'Titolo'
+    PROMOTION_DESCRIPTION: 'Descrizione'
+    PROMOTION_IMAGE: 'Immagine'
+    TAB_PROMOTION: 'Promozione'
+    TAB_METADATA: 'Metadati'
+    UNTITLED: 'Nuovo repository'
+
+  Clesson\Silverstripe\GitHub\Models\GitHubSyncLog:
+    SINGULARNAME: 'Voce del registro di sincronizzazione'
+    PLURALNAME: 'Voci del registro di sincronizzazione'
+    LOG: 'Registro'
+    TITLE: 'Registro di sincronizzazione del {date}'
+
+  Clesson\Silverstripe\GitHub\Constants\RepositoryStatus:
+    ACTIVE: 'Attivo'
+    DELETED: 'Eliminato'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldFilter_Account:
+    LABEL: 'Account'
+    ALL_ACCOUNTS: 'Tutti gli account'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldFilter_Language:
+    LABEL: 'Linguaggio'
+    ALL_LANGUAGES: 'Tutti i linguaggi'
+
+  Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryListElement:
+    SINGULARNAME: 'Elenco di repository GitHub'
+    PLURALNAME: 'Elenchi di repository GitHub'
+    TYPE: 'Repository GitHub'
+    FILTER_NAME: 'Filtra per nome'
+    FILTER_NAME_DESCRIPTION: 'Mostra solo i repository il cui nome contiene questo testo.'
+    FILTER_LANGUAGES: 'Filtra per linguaggio'
+    FILTER_ACCOUNTS: 'Filtra per account'
+    SORT_FIELD: 'Ordina per'
+    SORT_DIRECTION: 'Direzione di ordinamento'
+    LIMIT: 'Limite'
+    LIMIT_DESCRIPTION: 'Numero massimo di repository da mostrare. Lasciare vuoto o 0 per nessun limite.'
+    ACCOUNTS_SELECTED: 'account'
+    NAME_CONTAINS: 'Nome: «{name}»'
+    ALL_REPOSITORIES: 'Tutti i repository'
+    NO_REPOSITORIES: 'Nessun repository trovato.'
+    FRONTEND_FILTERS: 'Filtri per i visitatori'
+    FRONTEND_FILTERS_DESCRIPTION: 'Mostrati sopra i riquadri, così i visitatori possono restringere l’elenco. Un filtro di selezione compare solo se l’elenco contiene almeno due valori diversi.'
+    FILTER_SEARCH: 'Cerca'
+    FILTER_LANGUAGE: 'Linguaggio di programmazione'
+    FILTER_TRANSLATION: 'Disponibile in'
+    FILTER_ACCOUNT: 'Account'
+    FILTER_ALL: 'Tutti'
+    FILTER_NO_MATCHES: 'Nessun repository corrisponde al filtro.'
+
+  Clesson\Silverstripe\GitHub\Elements\GitHubRepositorySingleElement:
+    SINGULARNAME: 'Repository GitHub (singolo)'
+    PLURALNAME: 'Repository GitHub (singoli)'
+    TYPE: 'Repository GitHub'
+    NO_REPOSITORY: 'Nessun repository selezionato.'
+
+  Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryHeaderElement:
+    SINGULARNAME: 'Intestazione del repository GitHub'
+    PLURALNAME: 'Intestazioni dei repository GitHub'
+    CLASS_DESCRIPTION: 'Mostra versione, comando di installazione, requisiti e dati principali del repository di questa pagina.'
+    TYPE: 'Intestazione del repository GitHub'
+    ONLY_ON_REPOSITORY_PAGE: 'Mostra contenuti solo su una pagina di repository GitHub.'
+    VERSION: 'Versione'
+    LICENSE: 'Licenza'
+    LANGUAGE: 'Linguaggio di programmazione'
+    TRANSLATIONS: 'Traduzioni'
+    STARS: 'Stelle'
+    FORKS: 'Fork'
+    INSTALL: 'Installazione'
+    REQUIREMENTS: 'Requisiti'
+    VIEW_ON_GITHUB: 'Vedi su GitHub'
+
+  Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryReadmeElement:
+    SINGULARNAME: 'README del repository GitHub'
+    PLURALNAME: 'README dei repository GitHub'
+    CLASS_DESCRIPTION: 'Mostra il README del repository di questa pagina.'
+    TYPE: 'README del repository GitHub'
+    ONLY_ON_REPOSITORY_PAGE: 'Mostra contenuti solo su una pagina di repository GitHub.'
+    LANGUAGE_NOTICE: 'Questa documentazione è disponibile solo in inglese.'
+
+  Clesson\Silverstripe\GitHub\Constants\RepositorySortField:
+    NAME: 'Nome'
+    LANGUAGE: 'Linguaggio'
+    GITHUB_UPDATED_AT: 'Aggiornato su GitHub'
+    GITHUB_CREATED_AT: 'Creato su GitHub'
+
+  Clesson\Silverstripe\GitHub\Constants\RepositoryFilterOption:
+    SEARCH: 'Cerca'
+    LANGUAGE: 'Linguaggio di programmazione'
+    TRANSLATION: 'Lingue disponibili (traduzioni)'
+    ACCOUNT: 'Account'
+
+  Clesson\Silverstripe\GitHub\Constants\SortDirection:
+    ASC: 'Crescente'
+    DESC: 'Decrescente'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldFilter_RepoStatus:
+    LABEL: 'Stato'
+    ALL_STATUSES: 'Tutti gli stati'
+
+  Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryHolderPage:
+    SINGULARNAME: 'Pagina di panoramica dei repository GitHub'
+    PLURALNAME: 'Pagine di panoramica dei repository GitHub'
+    CLASS_DESCRIPTION: 'Elenca i repository GitHub, ognuno su una propria pagina creata dalla sincronizzazione GitHub.'
+    FILTER_NAME: 'Filtra per nome'
+    FILTER_NAME_DESC: 'Solo i repository il cui nome contiene questo testo.'
+    FILTER_LANGUAGES: 'Filtra per linguaggio'
+    FILTER_ACCOUNTS: 'Filtra per account'
+    PUBLISH_NEW_PAGES: 'Pubblica subito le nuove pagine'
+    PUBLISH_NEW_PAGES_DESC: 'Altrimenti la sincronizzazione crea le nuove pagine come bozze, così è possibile completarle prima di pubblicarle.'
+    REPOSITORY_PAGES: 'Pagine dei repository'
+    TAB_REPOSITORIES: 'Repository'
+    NO_FILTER_NOTICE: 'Scegliere almeno un account, un linguaggio o un nome. Fino ad allora la sincronizzazione GitHub non crea pagine dei repository.'
+
+  Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage:
+    SINGULARNAME: 'Pagina del repository GitHub'
+    PLURALNAME: 'Pagine dei repository GitHub'
+    CLASS_DESCRIPTION: 'Presenta un repository GitHub. Creata dalla sincronizzazione GitHub sotto una pagina di panoramica dei repository.'
+    REPOSITORY: 'Repository'
+    REPOSITORY_DESC: 'I dati del repository vengono aggiornati dalla sincronizzazione GitHub. Aggiungere contenuti propri con i blocchi di contenuto.'
+    REPOSITORY_MISSING: 'Questa pagina non è collegata a nessun repository.'
+
+  Clesson\Silverstripe\GitHub\Forms\GridFieldConfig_RepositoryPagesInGitHubRepositoryHolderPage:
+    PUBLISH_STATE: 'Stato'
+    STATE_DRAFT: 'Bozza'
+    STATE_MODIFIED: 'Modificata'
+    STATE_PUBLISHED: 'Pubblicata'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldAction_EditPage:
+    EDIT: 'Modifica pagina'

@@ -110,7 +110,7 @@ Jedes ausgewählte Repository bekommt eine echte Unterseite auf der Website. Auf
 
 ### Phase 6: Abschluss
 
-> Stand 2026-12-17: Übersetzungen (en, de), Tests (50, mit Datenbank und Fluent) und README sind mit jeder Phase mitgewachsen. Offen: fr/it/nl/es fehlen im ganzen Modul; Prüfung im CMS im Browser; neue Minor-Version; in clesson-website die Theme-Templates von `$HtmlUrl` auf `$Link` umstellen.
+> Stand 2026-12-17: Tests (60, mit Datenbank und Fluent) und README sind mit jeder Phase mitgewachsen. Neu: `fr.yml`, `it.yml`, `nl.yml`, `es.yml` für das ganze Modul (fehlten schon vor diesem Plan) und `TranslationFilesTest`, der wie in den anderen Modulen gleiche Keys in gleicher Reihenfolge und gleiche Platzhalter prüft. Version: **1.3.0** (neue Funktionen und DB-Felder, keine Breaking Changes; `$HtmlUrl` bleibt erhalten). Offen: Prüfung im CMS im Browser; Tag und GitHub-Release; in clesson-website Modul aktualisieren und die Theme-Templates von `$HtmlUrl` auf `$Link` umstellen.
 
 12. Übersetzungen: alle neuen Keys in allen sechs Sprachdateien (en, de, fr, it, nl, es), Sie-Form im Deutschen
 13. Tests
