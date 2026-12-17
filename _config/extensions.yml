@@ -6,3 +6,21 @@ After:
 SilverStripe\CMS\Model\SiteTree:
   extensions:
     - Clesson\Silverstripe\GitHub\Extensions\RepositoryElementsExtension
+
+---
+Name: github-json-ld
+Only:
+  classexists: Clesson\JsonLd\Models\JsonLdContext
+---
+Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage:
+  extensions:
+    - Clesson\Silverstripe\GitHub\Extensions\GitHubRepositoryPageJsonLdExtension
+Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryHolderPage:
+  extensions:
+    - Clesson\Silverstripe\GitHub\Extensions\GitHubRepositoryHolderPageJsonLdExtension
+Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryListElement:
+  extensions:
+    - Clesson\Silverstripe\GitHub\Extensions\GitHubRepositoryListElementJsonLdExtension
+Clesson\Silverstripe\GitHub\Elements\GitHubRepositorySingleElement:
+  extensions:
+    - Clesson\Silverstripe\GitHub\Extensions\GitHubRepositorySingleElementJsonLdExtension

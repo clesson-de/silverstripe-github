@@ -13,6 +13,7 @@ Promotes GitHub repositories on your website. Repository metadata (name, descrip
 - **Visitor filters** — editors choose per element which filters appear above the tiles: search, programming language, translations and account.
 - **Multi-account support** — sync and promote repositories from multiple GitHub accounts.
 - **Sync log** — every sync run is logged for transparency and debugging.
+- **Structured data** — optional schema.org JSON-LD for repository pages, holder pages and the repository elements (with clesson-de/silverstripe-json-ld).
 - **Six languages** — the CMS interface and frontend texts are translated into English, German, French, Italian, Dutch and Spanish.
 
 ## Requirements
@@ -24,6 +25,8 @@ Promotes GitHub repositories on your website. Repository metadata (name, descrip
 - Guzzle HTTP ^7.0
 
 Silverstripe Fluent is optional. When installed, repository promotion titles, descriptions, and images can be localized separately for each language.
+
+clesson-de/silverstripe-json-ld is optional, see [Structured data (JSON-LD)](#structured-data-json-ld).
 
 ## Supported versions
 
@@ -179,6 +182,20 @@ Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage:
 
 Config arrays are merged, so to drop a default element, replace the list in a `_config.php` with `Config::modify()->set(...)`.
 
+## Structured data (JSON-LD)
+
+If [clesson-de/silverstripe-json-ld](https://github.com/clesson-de/silverstripe-json-ld) is installed, the pages and elements add schema.org nodes to its JSON-LD block. Without that module nothing changes; the extensions are only registered if it is present.
+
+| Page / element | Node |
+|---|---|
+| `GitHubRepositoryPage` | `SoftwareSourceCode` of its repository, `@id` = page URL + `#repository`, `url` = page URL |
+| `GitHubRepositorySingleElement` | `SoftwareSourceCode` of the shown repository, `@id` = URL of its repository page (or GitHub URL) + `#repository`, so on the repository page it merges with the page node |
+| `GitHubRepositoryListElement` | `ItemList` of the shown repositories (`ListItem` with position, name and the repository page URL, or the GitHub URL without a page) |
+| `GitHubRepositoryHolderPage` | `ItemList` of its repository pages the visitor can view (name = page title) |
+| Header and README elements | Nothing; the repository page already describes the repository |
+
+`SoftwareSourceCode` contains `name` (promotion title, otherwise name), `description` (promotion description as plain text, otherwise the GitHub description), `codeRepository`, `programmingLanguage`, `license`, `version` (latest tag), `dateCreated` and `dateModified`. Empty values are left out. The lists contain only what the element or page shows, so deleted repositories and unpublished pages are never included. To leave out a node, remove the extension in your project config or exclude the page type in the JSON-LD module.
+
 ## Module Structure
 
 ```
@@ -195,9 +212,9 @@ silverstripe-github/
 │   ├── Admins/          # GitHubAdmin (SingleRecordAdmin)
 │   ├── Constants/       # RepositoryStatus, RepositorySortField, RepositoryFilterOption, SortDirection
 │   ├── Elements/        # List, single, header and README elements
-│   ├── Extensions/      # RepositoryElementsExtension
+│   ├── Extensions/      # RepositoryElementsExtension, optional JSON-LD extensions
 │   ├── Forms/           # GridFieldConfig classes
-│   ├── Helpers/         # ReadmeHtmlCleaner
+│   ├── Helpers/         # ReadmeHtmlCleaner, JsonLdHelper
 │   ├── Models/          # GitHubConfig, GitHubAccount, GitHubRepository, GitHubSyncLog
 │   ├── Pages/           # GitHubRepositoryHolderPage, GitHubRepositoryPage
 │   ├── Services/        # GitHubSyncService, GitHubRepositoryPageSyncService, RepositoryFilter

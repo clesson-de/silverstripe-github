@@ -22,15 +22,21 @@
         "clesson-de/silverstripe-codeguard": "^0.0.3",
         "phpunit/phpunit": "^11.5",
         "silverstripe/sqlite3": "^4",
-        "clesson-de/silverstripe-github-test-project": "^1"
+        "clesson-de/silverstripe-github-test-project": "^1",
+        "clesson-de/silverstripe-json-ld": "^0.1"
     },
     "suggest": {
-        "tractorcow/silverstripe-fluent": "Enables translation of repository promotion titles, descriptions, and images."
+        "tractorcow/silverstripe-fluent": "Enables translation of repository promotion titles, descriptions, and images.",
+        "clesson-de/silverstripe-json-ld": "Adds schema.org JSON-LD (SoftwareSourceCode, ItemList) for repository pages, holder pages and the repository elements."
     },
     "repositories": [
         {
             "type": "path",
             "url": "tests/stubs/project"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/clesson-de/silverstripe-json-ld"
         }
     ],
     "autoload": {
