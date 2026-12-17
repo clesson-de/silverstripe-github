@@ -41,7 +41,9 @@ Jedes ausgewählte Repository bekommt eine echte Unterseite auf der Website. Auf
    - `fetchComposerData()`: `composer.json` per Contents-API lesen, `name`, `license`, `require` übernehmen
    - Die beiden HEAD/GET-Abfragen für die README (`fetchHasReadme`) durch den neuen Aufruf ersetzen: Gibt es eine README, ist `HasReadme` true.
 
-### Phase 2: Filterlogik herauslösen
+### Phase 2: Filterlogik herauslösen ✅ (2026-12-17)
+
+> Umgesetzt als `Services/RepositoryFilter` mit fluenten Settern (`setAccountIDs`, `setLanguages`, `setName`, `setStatuses`, `setSort`, `setLimit`), dazu `availableLanguages()` und `parseList()`. Ohne Konto, Sprache oder Name wählt der Filter nichts aus; `setStatuses()` schränkt nur ein und zählt nicht als Kriterium. Das Listen-Element (und damit auch das Single-Element) nutzt die Klasse über `getRepositoryFilter()` und blendet seitdem gelöschte Repositories aus; vorher erschienen sie weiter als Kacheln. Die Holder-Seite setzt in Phase 3 ebenfalls `setStatuses([RepositoryStatus::ACTIVE])`.
 
 3. **`Services/RepositoryFilter`** (oder `Helpers/`): nimmt Account-IDs, Programmiersprachen und Namensfilter entgegen und liefert eine `DataList`. Die bestehende Logik aus `GitHubRepositoryListElement::apply*Filter()` wandert dorthin. Das Element ruft sie nur noch auf. Bestehende Tests müssen weiter grün sein.
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clesson\Silverstripe\GitHub\Tests\Elements;
 
 use Clesson\Silverstripe\GitHub\Constants\RepositoryFilterOption;
+use Clesson\Silverstripe\GitHub\Constants\RepositoryStatus;
 use Clesson\Silverstripe\GitHub\Elements\GitHubRepositoryListElement;
 use Clesson\Silverstripe\GitHub\Elements\GitHubRepositorySingleElement;
 use Clesson\Silverstripe\GitHub\Models\GitHubRepository;
@@ -30,6 +31,17 @@ class GitHubRepositoryElementTest extends SapphireTest
         $element->FilterName = 'alpha';
         $this->assertSame(1, $element->getFilteredRepositories()->count());
         $this->assertSame('example/alpha', $element->getFilteredRepositories()->first()->FullName);
+    }
+
+    public function testListElementHidesDeletedRepositories(): void
+    {
+        GitHubRepository::create(['Name' => 'alpha', 'FullName' => 'example/alpha'])->write();
+        GitHubRepository::create(['Name' => 'alpha-old', 'FullName' => 'example/alpha-old', 'Status' => RepositoryStatus::DELETED])->write();
+
+        $element = GitHubRepositoryListElement::create();
+        $element->FilterName = 'alpha';
+
+        $this->assertSame(['alpha'], $element->getFilteredRepositories()->column('Name'));
     }
 
     public function testSingleElementUsesOneResult(): void

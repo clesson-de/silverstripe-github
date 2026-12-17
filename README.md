@@ -107,7 +107,7 @@ The `GitHubRepositoryListElement` can be added to any page with an Elemental are
 - **Limit** — maximum number of repositories to display.
 - **Filters for visitors** — search, programming language, available languages (translations) and account, each enabled separately.
 
-If no filters are configured, the element renders nothing.
+If no filters are configured, the element renders nothing. Repositories that were deleted on GitHub (status `deleted`) are never listed.
 
 ### Filters for visitors
 
@@ -149,7 +149,7 @@ silverstripe-github/
 │   ├── Forms/           # GridFieldConfig classes
 │   ├── Helpers/         # ReadmeHtmlCleaner
 │   ├── Models/          # GitHubConfig, GitHubAccount, GitHubRepository, GitHubSyncLog
-│   ├── Services/        # GitHubSyncService
+│   ├── Services/        # GitHubSyncService, RepositoryFilter
 │   └── Tasks/           # GitHubSyncTask
 ├── templates/
 │   └── Clesson/

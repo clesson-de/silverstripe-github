@@ -6,9 +6,11 @@ namespace Clesson\Silverstripe\GitHub\Elements;
 
 use Clesson\Silverstripe\GitHub\Constants\RepositoryFilterOption;
 use Clesson\Silverstripe\GitHub\Constants\RepositorySortField;
+use Clesson\Silverstripe\GitHub\Constants\RepositoryStatus;
 use Clesson\Silverstripe\GitHub\Constants\SortDirection;
 use Clesson\Silverstripe\GitHub\Models\GitHubAccount;
 use Clesson\Silverstripe\GitHub\Models\GitHubRepository;
+use Clesson\Silverstripe\GitHub\Services\RepositoryFilter;
 use DNADesign\Elemental\Models\BaseElement;
 use SilverStripe\Forms\CheckboxSetField;
 use SilverStripe\Forms\DropdownField;
@@ -176,7 +178,7 @@ class GitHubRepositoryListElement extends BaseElement
         $filterLanguagesField = ListboxField::create(
             'FilterLanguages',
             $this->fieldLabel('FilterLanguages'),
-            $this->getAvailableLanguages()
+            RepositoryFilter::availableLanguages()
         );
 
         /** @var DropdownField $sortFieldField */
@@ -231,18 +233,25 @@ class GitHubRepositoryListElement extends BaseElement
      */
     public function getFilteredRepositories(): DataList
     {
-        if (!$this->hasActiveFilters()) {
-            return GitHubRepository::get()->filter('ID', 0);
-        }
+        return $this->getRepositoryFilter()->getRepositories();
+    }
 
-        $list = GitHubRepository::get();
-        $list = $this->applyAccountFilter($list);
-        $list = $this->applyLanguageFilter($list);
-        $list = $this->applyNameFilter($list);
-        $list = $this->applySorting($list);
-        $list = $this->applyLimit($list);
-
-        return $list;
+    /**
+     * Returns the repository filter configured by the editor's settings.
+     *
+     * Repositories that were deleted on GitHub are never listed.
+     *
+     * @return RepositoryFilter
+     */
+    protected function getRepositoryFilter(): RepositoryFilter
+    {
+        return RepositoryFilter::create()
+            ->setAccountIDs($this->isInDB() ? $this->FilterAccounts()->column('ID') : [])
+            ->setLanguages(RepositoryFilter::parseList($this->FilterLanguages))
+            ->setName((string) $this->FilterName)
+            ->setStatuses([RepositoryStatus::ACTIVE])
+            ->setSort($this->SortField, $this->SortDirection)
+            ->setLimit((int) $this->Limit);
     }
 
     /**
@@ -252,7 +261,7 @@ class GitHubRepositoryListElement extends BaseElement
      */
     public function getEnabledFrontendFilters(): array
     {
-        $selected = self::parseList((string) $this->FrontendFilters);
+        $selected = RepositoryFilter::parseList($this->FrontendFilters);
 
         return array_values(array_filter(
             array_keys(RepositoryFilterOption::options()),
@@ -417,49 +426,6 @@ class GitHubRepositoryListElement extends BaseElement
     }
 
     /**
-     * Parses a stored multi-value field (JSON array or comma-separated) into a list of strings.
-     *
-     * @param string $value
-     * @return array<int, string>
-     */
-    private static function parseList(string $value): array
-    {
-        if ($value === '') {
-            return [];
-        }
-
-        $decoded = json_decode($value, true);
-        $items = is_array($decoded) ? $decoded : explode(',', $value);
-
-        return array_values(array_filter(array_map(
-            static fn (mixed $item): string => trim((string) $item),
-            $items
-        )));
-    }
-
-    /**
-     * Checks whether at least one filter is configured.
-     *
-     * @return bool
-     */
-    private function hasActiveFilters(): bool
-    {
-        if ($this->FilterName) {
-            return true;
-        }
-
-        if ($this->getSelectedLanguages()) {
-            return true;
-        }
-
-        if ($this->isInDB() && $this->FilterAccounts()->count() > 0) {
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
      * Returns a short summary text shown in the Elemental overview.
      *
      * @return string
@@ -537,125 +503,6 @@ class GitHubRepositoryListElement extends BaseElement
     public function canDelete($member = null): bool
     {
         return Permission::check('ADMIN', 'any', $member);
-    }
-
-    /**
-     * Returns all distinct programming languages from existing repositories.
-     *
-     * @return array<string, string>
-     */
-    private function getAvailableLanguages(): array
-    {
-        $languages = GitHubRepository::get()
-            ->exclude('Language', ['', null])
-            ->columnUnique('Language');
-
-        sort($languages);
-
-        $options = [];
-        foreach ($languages as $language) {
-            $options[$language] = $language;
-        }
-
-        return $options;
-    }
-
-    /**
-     * Filters the list by selected accounts.
-     *
-     * @param DataList $list
-     * @return DataList
-     */
-    private function applyAccountFilter(DataList $list): DataList
-    {
-        if (!$this->isInDB() || $this->FilterAccounts()->count() === 0) {
-            return $list;
-        }
-
-        $accountIDs = $this->FilterAccounts()->column('ID');
-
-        return $list->filter('AccountID', $accountIDs);
-    }
-
-    /**
-     * Filters the list by selected languages.
-     *
-     * @param DataList $list
-     * @return DataList
-     */
-    private function applyLanguageFilter(DataList $list): DataList
-    {
-        $languages = $this->getSelectedLanguages();
-
-        if (count($languages) === 0) {
-            return $list;
-        }
-
-        return $list->filter('Language', $languages);
-    }
-
-    /**
-     * Filters the list by name (partial match).
-     *
-     * @param DataList $list
-     * @return DataList
-     */
-    private function applyNameFilter(DataList $list): DataList
-    {
-        if (!$this->FilterName) {
-            return $list;
-        }
-
-        return $list->filter('Name:PartialMatch', $this->FilterName);
-    }
-
-    /**
-     * Applies the configured sort field and direction.
-     *
-     * @param DataList $list
-     * @return DataList
-     */
-    private function applySorting(DataList $list): DataList
-    {
-        $field = $this->SortField ?: RepositorySortField::NAME;
-        $direction = $this->SortDirection ?: SortDirection::ASC;
-
-        $allowedFields = array_keys(RepositorySortField::options());
-        if (!in_array($field, $allowedFields, true)) {
-            $field = RepositorySortField::NAME;
-        }
-
-        $allowedDirections = array_keys(SortDirection::options());
-        if (!in_array($direction, $allowedDirections, true)) {
-            $direction = SortDirection::ASC;
-        }
-
-        return $list->sort($field, $direction);
-    }
-
-    /**
-     * Applies the configured result limit.
-     *
-     * @param DataList $list
-     * @return DataList
-     */
-    private function applyLimit(DataList $list): DataList
-    {
-        if ($this->Limit > 0) {
-            return $list->limit($this->Limit);
-        }
-
-        return $list;
-    }
-
-    /**
-     * Parses the stored language filter into an array of language strings.
-     *
-     * @return array<string>
-     */
-    private function getSelectedLanguages(): array
-    {
-        return self::parseList((string) $this->FilterLanguages);
     }
 }
 
