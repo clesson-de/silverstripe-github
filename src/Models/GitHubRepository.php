@@ -8,6 +8,7 @@ use Clesson\Silverstripe\GitHub\Constants\RepositoryStatus;
 use Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage;
 use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\Assets\Image;
+use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
 use SilverStripe\Forms\LiteralField;
@@ -46,6 +47,7 @@ use SilverStripe\Security\Permission;
  * @property string $PackageName
  * @property string $License
  * @property string $ComposerRequire
+ * @property bool $DetailPageSuppressed
  * @property int $DownloadsCount
  * @property string $Status
  * @property string $LastSyncedAt
@@ -112,6 +114,7 @@ class GitHubRepository extends DataObject
         'PackageName'      => 'Varchar(200)',
         'License'          => 'Varchar(100)',
         'ComposerRequire'  => 'Text',
+        'DetailPageSuppressed' => 'Boolean',
         'DownloadsCount'   => 'Int',
         'Status'           => 'Varchar(20)',
         'LastSyncedAt'     => 'DBDatetime',
@@ -214,6 +217,7 @@ class GitHubRepository extends DataObject
         $labels['GitHubUpdatedAt'] = _t(__CLASS__ . '.GITHUB_UPDATED_AT', 'Updated on GitHub');
         $labels['Account'] = _t(__CLASS__ . '.ACCOUNT', 'Account');
         $labels['DetailPage'] = _t(__CLASS__ . '.DETAIL_PAGE', 'Page');
+        $labels['DetailPageSuppressed'] = _t(__CLASS__ . '.DETAIL_PAGE_SUPPRESSED', 'Do not create a repository page');
         $labels['PromotionTitle'] = _t(__CLASS__ . '.PROMOTION_TITLE', 'Title');
         $labels['PromotionDescription'] = _t(__CLASS__ . '.PROMOTION_DESCRIPTION', 'Description');
         $labels['PromotionImage'] = _t(__CLASS__ . '.PROMOTION_IMAGE', 'Image');
@@ -237,7 +241,7 @@ class GitHubRepository extends DataObject
             'ForksCount', 'OpenIssuesCount', 'LatestTag', 'HasReadme', 'ReadmeUrl',
             'ReadmeHTML', 'PackageName', 'License', 'ComposerRequire',
             'DownloadsCount', 'Status', 'LastSyncedAt',
-            'GitHubCreatedAt', 'GitHubUpdatedAt', 'AccountID', 'DetailPage',
+            'GitHubCreatedAt', 'GitHubUpdatedAt', 'AccountID', 'DetailPage', 'DetailPageSuppressed',
             'PromotionTitle', 'PromotionDescription', 'PromotionImageID',
         ]);
 
@@ -271,10 +275,18 @@ class GitHubRepository extends DataObject
         $promotionDescriptionField = HTMLEditorField::create('PromotionDescription', $this->fieldLabel('PromotionDescription'));
         $promotionDescriptionField->setEditorConfig('GitHubRepository_PromotionDescription_EditorConfig');
 
+        /** @var CheckboxField $detailPageSuppressedField */
+        $detailPageSuppressedField = CheckboxField::create('DetailPageSuppressed', $this->fieldLabel('DetailPageSuppressed'));
+        $detailPageSuppressedField->setDescription(_t(
+            __CLASS__ . '.DETAIL_PAGE_SUPPRESSED_DESC',
+            'Set automatically when the repository page is archived, so the GitHub sync does not create it again. Clear it to get a new page with the next sync.'
+        ));
+
         $fields->addFieldsToTab('Root.Main', [
             $promotionTitleField,
             $promotionImageField,
             $promotionDescriptionField,
+            $detailPageSuppressedField,
         ]);
     }
 

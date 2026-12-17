@@ -10,12 +10,15 @@ use Clesson\Silverstripe\GitHub\Models\GitHubRepository;
 use Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryHolderPage;
 use Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage;
 use DNADesign\Elemental\Extensions\ElementalPageExtension;
+use Page;
 use SilverStripe\Control\Controller;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\i18n\i18n;
+use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\DataObjectSchema;
 use SilverStripe\Versioned\Versioned;
 
 /**
@@ -56,6 +59,12 @@ class GitHubRepositoryPagesTest extends SapphireTest
         $this->assertContains(GitHubRepositoryPage::class, GitHubRepositoryHolderPage::config()->get('hide_from_cms_tree'));
         $this->assertFalse((bool) GitHubRepositoryPage::config()->get('can_be_root'));
         $this->assertTrue(GitHubRepositoryPage::has_extension(ElementalPageExtension::class));
+        if (Page::has_extension(ElementalPageExtension::class)) {
+            $this->assertNull(
+                DataObject::getSchema()->fieldSpec(GitHubRepositoryPage::class, 'ElementalAreaID', DataObjectSchema::UNINHERITED),
+                'If Page has content blocks, the content area stays on the Page table, where Fluent localises it.'
+            );
+        }
         $this->assertFalse(GitHubRepositoryPage::singleton()->canCreate());
         $this->assertFalse((bool) GitHubRepositoryHolderPage::create()->PublishNewPages, 'New pages are drafts by default.');
     }

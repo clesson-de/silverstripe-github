@@ -202,6 +202,21 @@ class GitHubRepositoryPage extends Page
     }
 
     /**
+     * Remembers that an editor removed the page, so the GitHub sync does not create it again.
+     *
+     * @return void
+     */
+    public function onAfterArchive(): void
+    {
+        $repository = $this->Repository();
+
+        if ($repository->exists() && !$repository->DetailPageSuppressed) {
+            $repository->DetailPageSuppressed = true;
+            $repository->write();
+        }
+    }
+
+    /**
      * Pages are created by the GitHub sync, not by editors.
      *
      * @param \SilverStripe\Security\Member|null $member

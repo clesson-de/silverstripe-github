@@ -100,6 +100,8 @@ class GitHubSyncService
             }
         }
 
+        $success = $this->syncPages($output) && $success;
+
         $this->writeLog();
 
         return $success;
@@ -135,6 +137,32 @@ class GitHubSyncService
         }
 
         $this->markDeletedRepositories($account, $foundFullNames, $output);
+    }
+
+    /**
+     * Creates and unpublishes the repository pages below the holder pages, see GitHubRepositoryPageSyncService.
+     *
+     * @param OutputInterface|null $output
+     * @return bool False if the page sync failed.
+     */
+    private function syncPages(?OutputInterface $output): bool
+    {
+        $this->log('Syncing repository pages', $output);
+
+        try {
+            foreach (GitHubRepositoryPageSyncService::create()->run() as $line) {
+                $this->log('  ' . $line, $output);
+            }
+        } catch (\Throwable $e) {
+            $this->log('Error syncing repository pages: ' . $e->getMessage(), $output);
+            Injector::inst()->get(LoggerInterface::class)->error(
+                'GitHub repository page sync failed: ' . $e->getMessage(),
+                ['exception' => $e]
+            );
+            return false;
+        }
+
+        return true;
     }
 
     /**

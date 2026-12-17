@@ -3,12 +3,6 @@ Name: clesson-github-extensions
 After:
   - '#elemental'
 ---
-# Repository pages are built from content blocks. Sites whose Page class already
-# has them are not affected: Silverstripe applies an extension only once.
-Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage:
-  extensions:
-    - DNADesign\Elemental\Extensions\ElementalPageExtension
-
 SilverStripe\CMS\Model\SiteTree:
   extensions:
     - Clesson\Silverstripe\GitHub\Extensions\RepositoryElementsExtension

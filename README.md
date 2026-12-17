@@ -136,7 +136,7 @@ The module ships no CSS for the filter bar; style the classes `github-repository
 Each repository can be presented on a page of its own. Create a **GitHub repository holder page** in the site tree and choose in its **Repositories** tab which repositories get a page: by account, programming language and/or name, as in the list element. Without any of these the holder selects nothing. Repositories that were deleted on GitHub are never selected.
 
 - **GitHubRepositoryHolderPage** — holds the filters and the option **Publish new pages immediately** (off by default: new pages are drafts). Its repository pages are hidden in the CMS site tree and listed in the Repositories tab instead; the edit button opens the regular page editor.
-- **GitHubRepositoryPage** — linked to one repository (`$Repository` in templates). The synced data stays on the repository, the page only holds what editors add, so syncing never overwrites their content. Editors cannot create these pages; the sync does (see the plan in `docs/plans/repository-pages.md`). If the site's `Page` class has no content blocks, the module adds `ElementalPageExtension` to repository pages. If the meta description is empty, the repository description is used.
+- **GitHubRepositoryPage** — linked to one repository (`$Repository` in templates). The synced data stays on the repository, the page only holds what editors add, so syncing never overwrites their content. Editors cannot create these pages; the sync does (see below). If the site's `Page` class has no content blocks, the module adds `ElementalPageExtension` to repository pages. If the meta description is empty, the repository description is used.
 
 On the website repository pages are ordinary child pages, so menus that follow the page tree (`$Children`), the sitemap and the search include them. Neither page type ships a layout template; they use the site's `Page` layout. For an overview on the holder page, add a repository list element to it.
 
@@ -147,6 +147,18 @@ On the website repository pages are ordinary child pages, so menus that follow t
 ```
 
 The templates of both elements already do this; update theme overrides that still link to `$HtmlUrl`.
+
+### Page sync
+
+At the end of every sync run (`github-sync`), `GitHubRepositoryPageSyncService` goes through all holder pages, ordered as in the site tree:
+
+- **New pages** — every selected repository without a page gets one below the holder, titled with the promotion title (or the name), with the URL segment taken from the name and the default elements. It stays a draft unless the holder has **Publish new pages immediately** checked and is published itself.
+- **Existing pages** are never rewritten: titles, content blocks and other changes by editors stay. A repository has at most one page; if it matches several holders, the first one keeps it.
+- **Unpublishing** — pages whose repository is no longer selected (filters changed, repository deleted on GitHub) are unpublished, not deleted. If the repository is selected again, the draft is there, and editors decide whether to publish it.
+- **Archived pages** — archiving a repository page checks **Do not create a repository page** on the repository, so the sync does not create it again. Clear the checkbox in **GitHub → Repositories** to get a new page with the next run. Archiving a holder page archives its repository pages too, so their repositories are then also excluded.
+- **Fluent** — new pages are created in the default locale and then localised into every locale; each locale gets its own copy of the content area with the default elements. Publishing and unpublishing happen in every locale.
+
+The sync works in the draft stage, because Elemental creates content areas only there. Each run writes what it did to the sync log.
 
 ### Elements for repository pages
 
@@ -188,7 +200,7 @@ silverstripe-github/
 │   ├── Helpers/         # ReadmeHtmlCleaner
 │   ├── Models/          # GitHubConfig, GitHubAccount, GitHubRepository, GitHubSyncLog
 │   ├── Pages/           # GitHubRepositoryHolderPage, GitHubRepositoryPage
-│   ├── Services/        # GitHubSyncService, RepositoryFilter
+│   ├── Services/        # GitHubSyncService, GitHubRepositoryPageSyncService, RepositoryFilter
 │   ├── Tasks/           # GitHubSyncTask
 │   └── Traits/          # RepositoryPageElementTrait
 ├── templates/

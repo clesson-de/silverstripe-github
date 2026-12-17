@@ -59,6 +59,8 @@ en:
     GITHUB_UPDATED_AT: 'Updated on GitHub'
     ACCOUNT: 'Account'
     DETAIL_PAGE: 'Page'
+    DETAIL_PAGE_SUPPRESSED: 'Do not create a repository page'
+    DETAIL_PAGE_SUPPRESSED_DESC: 'Set automatically when the repository page is archived, so the GitHub sync does not create it again. Clear it to get a new page with the next sync.'
     PROMOTION_TITLE: 'Title'
     PROMOTION_DESCRIPTION: 'Description'
     PROMOTION_IMAGE: 'Image'

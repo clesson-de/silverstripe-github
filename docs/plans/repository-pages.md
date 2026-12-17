@@ -80,7 +80,7 @@ Jedes ausgewählte Repository bekommt eine echte Unterseite auf der Website. Auf
 > - Gemeinsames Verhalten steckt in `Traits/RepositoryPageElementTrait`, nicht in einer abstrakten Basisklasse: Elemental erzeugt für jede Unterklasse von `BaseElement` ein `singleton()`, das bei abstrakten Klassen scheitert.
 > - `Extensions/RepositoryElementsExtension` (an `SiteTree`) entfernt beide Elemente aus der Auswahl aller anderen Seitentypen.
 > - **Wichtig für Phase 5:** Elemental legt den Inhaltsbereich einer Seite nur an, wenn im Entwurfsmodus (`Versioned::DRAFT`) geschrieben wird. `addDefaultElements()` wechselt deshalb selbst in den Entwurfsmodus; der Sync-Task muss Seiten ebenfalls im Entwurfsmodus anlegen.
-> - Die Elemental-Registrierung für `GitHubRepositoryPage` steht jetzt in `_config/extensions.yml` statt in `_config.php` (Standard). Silverstripe wendet eine Extension auch bei doppelter Registrierung nur einmal an.
+> - ~~Die Elemental-Registrierung für `GitHubRepositoryPage` steht jetzt in `_config/extensions.yml`.~~ In Phase 5 zurückgenommen, siehe dort.
 > - Beide Seitentypen nutzen in `getCMSFields()` jetzt den Standard-Stil ohne `beforeUpdateCMSFields()`.
 > - Die Elemente erben die Rechte der Seite; nur die Listen-Elemente bleiben Administratoren vorbehalten.
 
@@ -88,7 +88,13 @@ Jedes ausgewählte Repository bekommt eine echte Unterseite auf der Website. Auf
 8. **`Elements/GitHubRepositoryHeaderElement`**: Name/Promotion-Titel, Beschreibung, neueste Version, `composer require {PackageName}`, Anforderungen, Lizenz, Sterne, Forks, Übersetzungen, Link zu GitHub.
 9. Konfiguration `GitHubRepositoryPage::$default_elements = [Header, Readme]`. Der Sync legt diese Elemente nur beim Anlegen der Seite an.
 
-### Phase 5: Seiten-Sync
+### Phase 5: Seiten-Sync ✅ (2026-12-17)
+
+> Umgesetzt als `Services/GitHubRepositoryPageSyncService`, aufgerufen am Ende von `GitHubSyncService::run()`; Fehler landen im Sync-Log, ohne den übrigen Sync abzubrechen. Erkenntnisse:
+> - **Korrektur zu Phase 4:** Die Elemental-Registrierung in `extensions.yml` war nicht harmlos. Silverstripe legt die Extension-Instanz zwar nur einmal an, aber das `has_one` der Extension landet zusätzlich in der Tabelle der Unterklasse. `GitHub_RepositoryPage` bekam so eine eigene Spalte `ElementalAreaID`, die Fluent nicht lokalisiert; alle Sprachen teilten sich einen Inhaltsbereich. Die Registrierung steht deshalb wieder bedingt in `_config.php` (mit Begründung im Kommentar), ein Test sichert das ab.
+> - Fluent: Neue Seiten entstehen in der Standardsprache mit den Standard-Elementen; das Speichern in jeder weiteren Sprache lokalisiert die Seite, und Fluent kopiert dabei den Inhaltsbereich (`localised_copy` der Website). Veröffentlicht wird jede Sprache direkt nach ihrer Lokalisierung. Ein eigener Test mit zwei Locales deckt das ab.
+> - `DetailPageSuppressed` wird von `GitHubRepositoryPage::onAfterArchive()` gesetzt und ist im Repository-Formular als Checkbox änderbar. Folge: Wird eine Holder-Seite archiviert, gelten auch ihre Repositories als unterdrückt (im README beschrieben).
+> - Seiten werden auch gefunden, wenn sie nur noch live existieren (aus dem Entwurf entfernt), damit keine zweite Seite entsteht.
 
 10. **`Services/GitHubRepositoryPageSyncService`**, aufgerufen am Ende von `GitHubSyncService::run()` (eigene Klasse, eigener Log-Abschnitt):
     - Für jede Holder-Seite (sortiert nach `Sort`, `ID`): passende Repositories über `RepositoryFilter`, Status aktiv
@@ -103,6 +109,8 @@ Jedes ausgewählte Repository bekommt eine echte Unterseite auf der Website. Auf
 11. **`GitHubRepositoryPage::onAfterArchive`** (oder `onBeforeDelete` in Live+Draft): `DetailPageSuppressed` am Repository setzen. Das macht den Fall aus Punkt 10 robuster, die Prüfung im Sync bleibt als Absicherung.
 
 ### Phase 6: Abschluss
+
+> Stand 2026-12-17: Übersetzungen (en, de), Tests (50, mit Datenbank und Fluent) und README sind mit jeder Phase mitgewachsen. Offen: fr/it/nl/es fehlen im ganzen Modul; Prüfung im CMS im Browser; neue Minor-Version; in clesson-website die Theme-Templates von `$HtmlUrl` auf `$Link` umstellen.
 
 12. Übersetzungen: alle neuen Keys in allen sechs Sprachdateien (en, de, fr, it, nl, es), Sie-Form im Deutschen
 13. Tests

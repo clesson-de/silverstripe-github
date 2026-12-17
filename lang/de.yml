@@ -59,6 +59,8 @@ de:
     GITHUB_UPDATED_AT: 'Aktualisiert auf GitHub'
     ACCOUNT: 'Account'
     DETAIL_PAGE: 'Seite'
+    DETAIL_PAGE_SUPPRESSED: 'Keine Repository-Seite anlegen'
+    DETAIL_PAGE_SUPPRESSED_DESC: 'Wird automatisch gesetzt, wenn die Repository-Seite archiviert wird, damit die GitHub-Synchronisation sie nicht erneut anlegt. Entfernen Sie den Haken, um mit der nächsten Synchronisation eine neue Seite zu erhalten.'
     PROMOTION_TITLE: 'Titel'
     PROMOTION_DESCRIPTION: 'Beschreibung'
     PROMOTION_IMAGE: 'Bild'
