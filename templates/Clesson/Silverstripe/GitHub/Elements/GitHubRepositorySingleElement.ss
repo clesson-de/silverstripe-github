@@ -7,7 +7,7 @@
         <% with $FilteredRepository %>
             <div class="github-repository-single__item">
                 <h3 class="github-repository-single__name">
-                    <a href="$HtmlUrl" target="_blank" rel="noopener noreferrer">$PromotionTitle</a>
+                    <a href="$Link"<% if $IsExternalLink %> target="_blank" rel="noopener noreferrer"<% end_if %>>$PromotionTitle</a>
                 </h3>
                 <% if $PromotionImage %>
                     <div class="github-repository-single__image">

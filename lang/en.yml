@@ -58,6 +58,7 @@ en:
     GITHUB_CREATED_AT: 'Created on GitHub'
     GITHUB_UPDATED_AT: 'Updated on GitHub'
     ACCOUNT: 'Account'
+    DETAIL_PAGE: 'Page'
     PROMOTION_TITLE: 'Title'
     PROMOTION_DESCRIPTION: 'Description'
     PROMOTION_IMAGE: 'Image'
@@ -134,3 +135,33 @@ en:
     LABEL: 'Status'
     ALL_STATUSES: 'All statuses'
 
+  Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryHolderPage:
+    SINGULARNAME: 'GitHub repository holder page'
+    PLURALNAME: 'GitHub repository holder pages'
+    CLASS_DESCRIPTION: 'Lists GitHub repositories, each on a page of its own that the GitHub sync creates.'
+    FILTER_NAME: 'Filter by name'
+    FILTER_NAME_DESC: 'Only repositories whose name contains this text.'
+    FILTER_LANGUAGES: 'Filter by language'
+    FILTER_ACCOUNTS: 'Filter by account'
+    PUBLISH_NEW_PAGES: 'Publish new pages immediately'
+    PUBLISH_NEW_PAGES_DESC: 'Otherwise the sync creates new pages as drafts, so you can complete them before publishing.'
+    REPOSITORY_PAGES: 'Repository pages'
+    TAB_REPOSITORIES: 'Repositories'
+    NO_FILTER_NOTICE: 'Choose at least one account, language or name. Until then the GitHub sync creates no repository pages.'
+
+  Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage:
+    SINGULARNAME: 'GitHub repository page'
+    PLURALNAME: 'GitHub repository pages'
+    CLASS_DESCRIPTION: 'Presents a GitHub repository. Created by the GitHub sync below a repository holder page.'
+    REPOSITORY: 'Repository'
+    REPOSITORY_DESC: 'The data of the repository is updated by the GitHub sync. Add your own content with the content blocks.'
+    REPOSITORY_MISSING: 'This page is not linked to a repository.'
+
+  Clesson\Silverstripe\GitHub\Forms\GridFieldConfig_RepositoryPagesInGitHubRepositoryHolderPage:
+    PUBLISH_STATE: 'State'
+    STATE_DRAFT: 'Draft'
+    STATE_MODIFIED: 'Modified'
+    STATE_PUBLISHED: 'Published'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldAction_EditPage:
+    EDIT: 'Edit page'

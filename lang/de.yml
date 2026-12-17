@@ -58,6 +58,7 @@ de:
     GITHUB_CREATED_AT: 'Erstellt auf GitHub'
     GITHUB_UPDATED_AT: 'Aktualisiert auf GitHub'
     ACCOUNT: 'Account'
+    DETAIL_PAGE: 'Seite'
     PROMOTION_TITLE: 'Titel'
     PROMOTION_DESCRIPTION: 'Beschreibung'
     PROMOTION_IMAGE: 'Bild'
@@ -134,3 +135,33 @@ de:
     LABEL: 'Status'
     ALL_STATUSES: 'Alle Status'
 
+  Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryHolderPage:
+    SINGULARNAME: 'GitHub-Repository-Übersichtsseite'
+    PLURALNAME: 'GitHub-Repository-Übersichtsseiten'
+    CLASS_DESCRIPTION: 'Listet GitHub-Repositories auf, jedes auf einer eigenen Seite, die die GitHub-Synchronisation anlegt.'
+    FILTER_NAME: 'Nach Name filtern'
+    FILTER_NAME_DESC: 'Nur Repositories, deren Name diesen Text enthält.'
+    FILTER_LANGUAGES: 'Nach Programmiersprache filtern'
+    FILTER_ACCOUNTS: 'Nach Account filtern'
+    PUBLISH_NEW_PAGES: 'Neue Seiten sofort veröffentlichen'
+    PUBLISH_NEW_PAGES_DESC: 'Andernfalls legt die Synchronisation neue Seiten als Entwurf an, damit Sie sie vor dem Veröffentlichen ergänzen können.'
+    REPOSITORY_PAGES: 'Repository-Seiten'
+    TAB_REPOSITORIES: 'Repositories'
+    NO_FILTER_NOTICE: 'Wählen Sie mindestens einen Account, eine Programmiersprache oder einen Namen. Bis dahin legt die GitHub-Synchronisation keine Repository-Seiten an.'
+
+  Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage:
+    SINGULARNAME: 'GitHub-Repository-Seite'
+    PLURALNAME: 'GitHub-Repository-Seiten'
+    CLASS_DESCRIPTION: 'Stellt ein GitHub-Repository vor. Wird von der GitHub-Synchronisation unterhalb einer Repository-Übersichtsseite angelegt.'
+    REPOSITORY: 'Repository'
+    REPOSITORY_DESC: 'Die Daten des Repositorys aktualisiert die GitHub-Synchronisation. Eigene Inhalte fügen Sie mit den Inhaltsblöcken hinzu.'
+    REPOSITORY_MISSING: 'Diese Seite ist mit keinem Repository verknüpft.'
+
+  Clesson\Silverstripe\GitHub\Forms\GridFieldConfig_RepositoryPagesInGitHubRepositoryHolderPage:
+    PUBLISH_STATE: 'Status'
+    STATE_DRAFT: 'Entwurf'
+    STATE_MODIFIED: 'Geändert'
+    STATE_PUBLISHED: 'Veröffentlicht'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldAction_EditPage:
+    EDIT: 'Seite bearbeiten'

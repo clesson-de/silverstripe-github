@@ -103,5 +103,6 @@ class GitHubRepositoryElementTest extends SapphireTest
         $this->assertStringContainsString('data-translations="de en"', $html);
         $this->assertStringContainsString('title="German, English"', $html);
         $this->assertStringContainsString('DE · EN', $html);
+        $this->assertStringContainsString('target="_blank"', $html, 'Without a repository page the tile links to GitHub.');
     }
 }

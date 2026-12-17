@@ -6,6 +6,7 @@ Promotes GitHub repositories on your website. Repository metadata (name, descrip
 
 - **Automatic metadata sync** — a BuildTask (`github-sync`) keeps repository information up to date automatically.
 - **Promotion fields** — editors can enhance each repository with a custom title, rich-text description, and image for frontend display.
+- **Repository pages** — a holder page selects repositories with filters; each one gets a page of its own that editors can extend with content blocks.
 - **Elemental content element** — the `GitHubRepositoryListElement` renders a filtered, sorted, and limited list of repositories on any page.
 - **README and Composer data** — the sync stores each repository's README as HTML and reads package name, license and requirements from its `composer.json`.
 - **Translation detection** — the sync reads the `lang/` folder of each repository and stores which languages a module is translated into.
@@ -130,6 +131,23 @@ The filter bar is the include `Clesson\Silverstripe\GitHub\Includes\GitHubReposi
 
 The module ships no CSS for the filter bar; style the classes `github-repository-filter`, `__field`, `__label`, `__input`, `__select` and `__empty` in your theme. Run `composer vendor-expose` after installing or updating so the script is published.
 
+## Repository pages
+
+Each repository can be presented on a page of its own. Create a **GitHub repository holder page** in the site tree and choose in its **Repositories** tab which repositories get a page: by account, programming language and/or name, as in the list element. Without any of these the holder selects nothing. Repositories that were deleted on GitHub are never selected.
+
+- **GitHubRepositoryHolderPage** — holds the filters and the option **Publish new pages immediately** (off by default: new pages are drafts). Its repository pages are hidden in the CMS site tree and listed in the Repositories tab instead; the edit button opens the regular page editor.
+- **GitHubRepositoryPage** — linked to one repository (`$Repository` in templates). The synced data stays on the repository, the page only holds what editors add, so syncing never overwrites their content. Editors cannot create these pages; the sync does (see the plan in `docs/plans/repository-pages.md`). If the site's `Page` class has no content blocks, the module adds `ElementalPageExtension` to repository pages. If the meta description is empty, the repository description is used.
+
+On the website repository pages are ordinary child pages, so menus that follow the page tree (`$Children`), the sitemap and the search include them. Neither page type ships a layout template; they use the site's `Page` layout. For an overview on the holder page, add a repository list element to it.
+
+`GitHubRepository::Link()` returns the URL of the repository page, or the GitHub URL if there is no page in the current stage; on the live site that means drafts are not linked. Use `$IsExternalLink` to open GitHub in a new tab:
+
+```ss
+<a href="$Link"<% if $IsExternalLink %> target="_blank" rel="noopener noreferrer"<% end_if %>>$Name</a>
+```
+
+The templates of both elements already do this; update theme overrides that still link to `$HtmlUrl`.
+
 ## Module Structure
 
 ```
@@ -149,6 +167,7 @@ silverstripe-github/
 │   ├── Forms/           # GridFieldConfig classes
 │   ├── Helpers/         # ReadmeHtmlCleaner
 │   ├── Models/          # GitHubConfig, GitHubAccount, GitHubRepository, GitHubSyncLog
+│   ├── Pages/           # GitHubRepositoryHolderPage, GitHubRepositoryPage
 │   ├── Services/        # GitHubSyncService, RepositoryFilter
 │   └── Tasks/           # GitHubSyncTask
 ├── templates/

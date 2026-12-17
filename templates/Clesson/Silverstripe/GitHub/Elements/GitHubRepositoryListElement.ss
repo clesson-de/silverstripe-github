@@ -14,7 +14,7 @@
                         <% end_if %>
                     </div>
                     <h3 class="github-repository-list__name">
-                        <a href="$HtmlUrl" target="_blank" rel="noopener noreferrer"><% if $PromotionTitle %>$PromotionTitle<% else %>$Name<% end_if %></a>
+                        <a href="$Link"<% if $IsExternalLink %> target="_blank" rel="noopener noreferrer"<% end_if %>><% if $PromotionTitle %>$PromotionTitle<% else %>$Name<% end_if %></a>
                     </h3>
                     <% if $PromotionDescription %>
                         <div class="github-repository-list__description">$PromotionDescription</div>

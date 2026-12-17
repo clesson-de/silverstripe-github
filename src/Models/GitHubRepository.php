@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clesson\Silverstripe\GitHub\Models;
 
 use Clesson\Silverstripe\GitHub\Constants\RepositoryStatus;
+use Clesson\Silverstripe\GitHub\Pages\GitHubRepositoryPage;
 use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\Assets\Image;
 use SilverStripe\Forms\FieldList;
@@ -52,6 +53,8 @@ use SilverStripe\Security\Permission;
  * @property string $GitHubUpdatedAt
  * @property int $AccountID
  * @method GitHubAccount Account()
+ * @method GitHubRepositoryPage DetailPage()
+ * @property-read bool $IsExternalLink
  * @property-read string $Title
  * @property-read ArrayList $TranslationList
  * @property-read string $TranslationNames
@@ -122,6 +125,15 @@ class GitHubRepository extends DataObject
     private static array $has_one = [
         'Account'        => GitHubAccount::class,
         'PromotionImage' => Image::class,
+    ];
+
+    /**
+     * The page that presents the repository on the website, created by the sync.
+     *
+     * @var array<string, string>
+     */
+    private static array $belongs_to = [
+        'DetailPage' => GitHubRepositoryPage::class . '.Repository',
     ];
 
     /**
@@ -201,6 +213,7 @@ class GitHubRepository extends DataObject
         $labels['GitHubCreatedAt'] = _t(__CLASS__ . '.GITHUB_CREATED_AT', 'Created on GitHub');
         $labels['GitHubUpdatedAt'] = _t(__CLASS__ . '.GITHUB_UPDATED_AT', 'Updated on GitHub');
         $labels['Account'] = _t(__CLASS__ . '.ACCOUNT', 'Account');
+        $labels['DetailPage'] = _t(__CLASS__ . '.DETAIL_PAGE', 'Page');
         $labels['PromotionTitle'] = _t(__CLASS__ . '.PROMOTION_TITLE', 'Title');
         $labels['PromotionDescription'] = _t(__CLASS__ . '.PROMOTION_DESCRIPTION', 'Description');
         $labels['PromotionImage'] = _t(__CLASS__ . '.PROMOTION_IMAGE', 'Image');
@@ -224,7 +237,7 @@ class GitHubRepository extends DataObject
             'ForksCount', 'OpenIssuesCount', 'LatestTag', 'HasReadme', 'ReadmeUrl',
             'ReadmeHTML', 'PackageName', 'License', 'ComposerRequire',
             'DownloadsCount', 'Status', 'LastSyncedAt',
-            'GitHubCreatedAt', 'GitHubUpdatedAt', 'AccountID',
+            'GitHubCreatedAt', 'GitHubUpdatedAt', 'AccountID', 'DetailPage',
             'PromotionTitle', 'PromotionDescription', 'PromotionImageID',
         ]);
 
@@ -529,6 +542,64 @@ class GitHubRepository extends DataObject
         $name = str_contains($locale, '_') ? $data->localeName($locale) : $data->languageName($locale);
 
         return $name ?: $locale;
+    }
+
+    /**
+     * Returns the URL of the page that presents the repository, or its GitHub URL if there is none.
+     *
+     * On the website only published pages count, because the live stage
+     * contains no drafts.
+     *
+     * @param string|null $action
+     * @return string
+     */
+    public function Link($action = null): string
+    {
+        $page = $this->getVisibleDetailPage();
+
+        return $page ? $page->Link($action) : (string) $this->HtmlUrl;
+    }
+
+    /**
+     * Returns the absolute URL of the repository page, or its GitHub URL if there is none.
+     *
+     * @param string|null $action
+     * @return string
+     */
+    public function AbsoluteLink($action = null): string
+    {
+        $page = $this->getVisibleDetailPage();
+
+        return $page ? $page->AbsoluteLink($action) : (string) $this->HtmlUrl;
+    }
+
+    /**
+     * Whether Link() points to GitHub instead of a page of the website.
+     *
+     * Templates use it to open GitHub in a new tab, e.g.
+     * <a href="$Link"<% if $IsExternalLink %> target="_blank" rel="noopener noreferrer"<% end_if %>>.
+     *
+     * @return bool
+     */
+    public function getIsExternalLink(): bool
+    {
+        return $this->getVisibleDetailPage() === null;
+    }
+
+    /**
+     * Returns the repository page of the current stage, or null if there is none.
+     *
+     * @return GitHubRepositoryPage|null
+     */
+    private function getVisibleDetailPage(): ?GitHubRepositoryPage
+    {
+        if (!$this->isInDB()) {
+            return null;
+        }
+
+        $page = $this->DetailPage();
+
+        return $page && $page->exists() ? $page : null;
     }
 
     /**

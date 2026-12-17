@@ -47,7 +47,14 @@ Jedes ausgewählte Repository bekommt eine echte Unterseite auf der Website. Auf
 
 3. **`Services/RepositoryFilter`** (oder `Helpers/`): nimmt Account-IDs, Programmiersprachen und Namensfilter entgegen und liefert eine `DataList`. Die bestehende Logik aus `GitHubRepositoryListElement::apply*Filter()` wandert dorthin. Das Element ruft sie nur noch auf. Bestehende Tests müssen weiter grün sein.
 
-### Phase 3: Seitentypen
+### Phase 3: Seitentypen ✅ (2026-12-17)
+
+> Umgesetzt mit diesen Abweichungen:
+> - Statt `has_one DetailPage` am Repository gibt es `belongs_to DetailPage` (über `GitHubRepositoryPage.Repository`). Es gibt also nur eine Verknüpfung, die nicht doppelt gepflegt werden muss. `DetailPageSuppressed` kommt in Phase 5, wo der Sync es braucht.
+> - Keine Controller und keine Layout-Templates: Beide Seitentypen nutzen das `Page`-Layout der Website. Für eine Übersicht auf der Holder-Seite legt man dort ein Listen-Element an; dessen Kacheln verlinken über `$Link` auf die Repository-Seiten.
+> - Redakteure können Repository-Seiten nicht selbst anlegen (`canCreate()` ist false).
+> - Elemental: Die Website hat `ElementalPageExtension` schon auf `Page`. Fehlt sie, hängt `_config.php` sie an `GitHubRepositoryPage`.
+> - **Website (clesson-website):** Das Theme überschreibt die Element-Templates (`GitHubRepositoryCard.ss` u. a.) und verlinkt dort noch auf `$HtmlUrl`. Das muss auf `$Link`/`$IsExternalLink` umgestellt werden, sonst führen die Kacheln weiter zu GitHub.
 
 4. **`Pages/GitHubRepositoryHolderPage extends Page`** (wie beim Blog-Modul, damit Theme-Felder wie Menü-Einstellungen vorhanden sind)
    - Felder: `FilterName`, `FilterLanguages`, `many_many FilterAccounts`, `PublishNewPages` (`Boolean`, Standard false)
