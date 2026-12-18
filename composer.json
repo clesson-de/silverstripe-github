@@ -1,7 +1,17 @@
 {
     "name": "clesson-de/silverstripe-github",
-    "description": "GitHub Repository Management für SilverStripe 6",
+    "description": "Showcase GitHub repositories on a Silverstripe CMS website, with metadata synced automatically from the GitHub API.",
     "type": "silverstripe-vendormodule",
+    "keywords": [
+        "silverstripe",
+        "cms",
+        "github",
+        "repositories",
+        "portfolio",
+        "elemental",
+        "fluent"
+    ],
+    "homepage": "https://github.com/clesson-de/silverstripe-github",
     "license": "BSD-3-Clause",
     "authors": [
         {
@@ -10,6 +20,11 @@
             "homepage": "https://clesson.de"
         }
     ],
+    "support": {
+        "issues": "https://github.com/clesson-de/silverstripe-github/issues",
+        "source": "https://github.com/clesson-de/silverstripe-github",
+        "docs": "https://github.com/clesson-de/silverstripe-github/tree/main/docs"
+    },
     "require": {
         "php": "^8.3",
         "ext-json": "*",
