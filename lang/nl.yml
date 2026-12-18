@@ -8,6 +8,8 @@ nl:
     MENUTITLE: 'GitHub'
 
   Clesson\Silverstripe\GitHub\Models\GitHubConfig:
+    SINGULARNAME: 'GitHub-configuratie'
+    PLURALNAME: 'GitHub-configuraties'
     TITLE: 'GitHub-configuratie'
     API_TOKEN: 'API-token'
     API_TOKEN_DESCRIPTION: 'GitHub Personal Access Token. Vereist voor de synchronisatie (5.000 verzoeken/uur). Zonder token is de API beperkt tot 60 verzoeken/uur.'
@@ -25,6 +27,9 @@ nl:
     REPOSITORIES: 'Repositories'
     REPOSITORY_COUNT: 'Repositories'
     UNTITLED: 'Nieuw account'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldAction_ToggleActive:
+    TOGGLE: 'Activeren of deactiveren'
 
   Clesson\Silverstripe\GitHub\Models\GitHubRepository:
     SINGULARNAME: 'Repository'

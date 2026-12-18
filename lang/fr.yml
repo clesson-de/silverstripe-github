@@ -8,6 +8,8 @@ fr:
     MENUTITLE: 'GitHub'
 
   Clesson\Silverstripe\GitHub\Models\GitHubConfig:
+    SINGULARNAME: 'Configuration GitHub'
+    PLURALNAME: 'Configurations GitHub'
     TITLE: 'Configuration GitHub'
     API_TOKEN: 'Jeton API'
     API_TOKEN_DESCRIPTION: 'Jeton d’accès personnel GitHub. Requis pour la synchronisation (5 000 requêtes/heure). Sans jeton, l’API est limitée à 60 requêtes/heure.'
@@ -25,6 +27,9 @@ fr:
     REPOSITORIES: 'Dépôts'
     REPOSITORY_COUNT: 'Dépôts'
     UNTITLED: 'Nouveau compte'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldAction_ToggleActive:
+    TOGGLE: 'Activer ou désactiver'
 
   Clesson\Silverstripe\GitHub\Models\GitHubRepository:
     SINGULARNAME: 'Dépôt'

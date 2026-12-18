@@ -30,8 +30,14 @@
         "ext-json": "*",
         "silverstripe/framework": "^6.0",
         "silverstripe/admin": "^3.0",
+        "silverstripe/asset-admin": "^3.0",
+        "silverstripe/assets": "^3",
+        "silverstripe/cms": "^6",
+        "silverstripe/versioned": "^3",
         "guzzlehttp/guzzle": "^7.0",
-        "dnadesign/silverstripe-elemental": "^6.2 || ^7.0"
+        "dnadesign/silverstripe-elemental": "^6.2 || ^7.0",
+        "psr/log": "^3",
+        "symfony/console": "^7"
     },
     "require-dev": {
         "clesson-de/silverstripe-codeguard": "^0.0.3",
@@ -41,6 +47,7 @@
         "clesson-de/silverstripe-json-ld": "^0.1"
     },
     "suggest": {
+        "silverstripe/htmleditor-tinymce": "Reduced editor toolbar for the promotion description (^1).",
         "tractorcow/silverstripe-fluent": "Enables translation of repository promotion titles, descriptions, and images.",
         "clesson-de/silverstripe-json-ld": "Adds schema.org JSON-LD (SoftwareSourceCode, ItemList) for repository pages, holder pages and the repository elements."
     },

@@ -12,7 +12,10 @@ namespace Clesson\Silverstripe\GitHub\Constants;
  */
 final class RepositoryStatus
 {
+    /** The repository exists on GitHub. */
     public const ACTIVE = 'active';
+
+    /** The repository is no longer found on GitHub; the record is kept. */
     public const DELETED = 'deleted';
 
     /**

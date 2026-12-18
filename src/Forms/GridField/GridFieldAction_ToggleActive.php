@@ -120,7 +120,7 @@ class GridFieldAction_ToggleActive implements GridField_ColumnProvider, GridFiel
     }
 
     /**
-     * Handles the toggle action by flipping the Active flag.
+     * Handles the toggle action by flipping the Active flag, if the member may edit the record.
      *
      * @param GridField $gridField
      * @param string $actionName
@@ -141,7 +141,7 @@ class GridFieldAction_ToggleActive implements GridField_ColumnProvider, GridFiel
 
         /** @var DataObject|null $record */
         $record = $gridField->getList()->byID($recordID);
-        if (!$record) {
+        if (!$record || !$record->canEdit()) {
             return;
         }
 

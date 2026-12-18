@@ -97,7 +97,7 @@ class GitHubRepositorySingleElement extends GitHubRepositoryListElement
             return $repo->FullName;
         }
 
-        return _t(__CLASS__ . '.NO_REPOSITORY', 'No repository selected');
+        return _t(__CLASS__ . '.NO_REPOSITORY', 'No repository selected.');
     }
 
     /**

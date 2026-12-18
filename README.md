@@ -4,7 +4,7 @@ Promotes GitHub repositories on your website. Repository metadata (name, descrip
 
 ## Features
 
-- **Automatic metadata sync** — a BuildTask (`github-sync`) keeps repository information up to date automatically.
+- **Automatic metadata sync** — a BuildTask (`GitHubSyncTask`) keeps repository information up to date automatically.
 - **Promotion fields** — editors can enhance each repository with a custom title, rich-text description, and image for frontend display.
 - **Repository pages** — a holder page selects repositories with filters; each one gets a page of its own that editors can extend with content blocks.
 - **Elemental content element** — the `GitHubRepositoryListElement` renders a filtered, sorted, and limited list of repositories on any page.
@@ -63,10 +63,10 @@ Without a token, API requests are limited to 60 per hour. With a token, the limi
 Run the sync manually via CLI:
 
 ```bash
-vendor/bin/sake dev/tasks/github-sync
+vendor/bin/sake tasks:Clesson-Silverstripe-GitHub-Tasks-GitHubSyncTask
 ```
 
-Or trigger it from the CMS at `/dev/tasks/github-sync`.
+Or trigger it from the CMS at `/dev/tasks/Clesson-Silverstripe-GitHub-Tasks-GitHubSyncTask`.
 
 The task syncs all repositories for every active account and updates their metadata. Repositories that no longer exist on GitHub are marked with status `deleted`. Editors don't need to enter metadata manually — they can focus on adding promotional content.
 
@@ -154,7 +154,7 @@ The templates of both elements already do this; update theme overrides that stil
 
 ### Page sync
 
-At the end of every sync run (`github-sync`), `GitHubRepositoryPageSyncService` goes through all holder pages, ordered as in the site tree:
+At the end of every sync run (`GitHubSyncTask`), `GitHubRepositoryPageSyncService` goes through all holder pages, ordered as in the site tree:
 
 - **New pages** — every selected repository without a page gets one below the holder, titled with the promotion title (or the name), with the URL segment taken from the name and the default elements. It stays a draft unless the holder has **Publish new pages immediately** checked and is published itself.
 - **Existing pages** are never rewritten: titles, content blocks and other changes by editors stay. A repository has at most one page; if it matches several holders, the first one keeps it.

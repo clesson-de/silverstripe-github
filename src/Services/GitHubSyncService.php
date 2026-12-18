@@ -31,7 +31,10 @@ class GitHubSyncService
 {
     use Injectable;
 
+    /** Base URL of the GitHub REST API. */
     private const API_BASE_URL = 'https://api.github.com';
+
+    /** Repositories requested per page, the maximum GitHub allows. */
     private const PER_PAGE = 100;
 
     /** Media type that makes the API return the README rendered as HTML. */

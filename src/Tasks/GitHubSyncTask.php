@@ -24,11 +24,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 class GitHubSyncTask extends BuildTask
 {
     /**
-     * @inheritdoc
-     */
-    private static string $segment = 'github-sync';
-
-    /**
      * @config
      */
     private static ?string $cli_user_email = null;

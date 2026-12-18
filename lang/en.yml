@@ -8,6 +8,8 @@ en:
     MENUTITLE: 'GitHub'
 
   Clesson\Silverstripe\GitHub\Models\GitHubConfig:
+    SINGULARNAME: 'GitHub configuration'
+    PLURALNAME: 'GitHub configurations'
     TITLE: 'GitHub Configuration'
     API_TOKEN: 'API Token'
     API_TOKEN_DESCRIPTION: 'GitHub Personal Access Token. Required for synchronization (5,000 requests/hour). Without a token the API is limited to 60 requests/hour.'
@@ -25,6 +27,9 @@ en:
     REPOSITORIES: 'Repositories'
     REPOSITORY_COUNT: 'Repositories'
     UNTITLED: 'New account'
+
+  Clesson\Silverstripe\GitHub\Forms\GridField\GridFieldAction_ToggleActive:
+    TOGGLE: 'Toggle active'
 
   Clesson\Silverstripe\GitHub\Models\GitHubRepository:
     SINGULARNAME: 'Repository'
